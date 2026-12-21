@@ -1,235 +1,87 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/trend-dark.svg">
+  <img src="docs/images/trend-light.svg" width="80%" alt="八次考试的示意折线，分数有起伏，整体逐渐上升">
+</picture>
+
 # 学迹 StudyTrack · Android
 
-当前是默认的 **Android** 分支，应用代码位于 `Android/app/`。iOS 开发与交付请切换到 [iOS 分支](https://github.com/Akiro0814/StudyTrack/tree/iOS)。两个分支的用途、共享目录和同步方式见 [分支说明](docs/branches.md)。
+**给学生用的离线成绩册，记录每次考试，比较不同学期的变化。**
 
-## 工程入口
+![Android 10+](https://img.shields.io/badge/Android-10%2B-405CC7?style=flat-square) ![Build APK debug](https://img.shields.io/badge/Build-APK_debug-405CC7?style=flat-square) ![Excel XLSX](https://img.shields.io/badge/Excel-XLSX-405CC7?style=flat-square)
 
-| 平台 | 打开方式 | 开发分支 |
-| --- | --- | --- |
-| [Android](Android/) | 用 Android Studio 打开 Android 目录，Gradle 模块为 `:app` | Android |
-| [iOS](iOS/README.md) | 在 macOS 上用 XcodeGen 生成 Xcode 工程 | iOS |
+[**下载调试版 APK**](https://github.com/Akiro0814/StudyTrack/releases/latest) · [安装](#安装) · [功能](#功能) · [隐私与备份](#隐私与备份) · [iOS 版](https://github.com/Akiro0814/StudyTrack/tree/iOS) · [问题反馈](https://github.com/Akiro0814/StudyTrack/issues)
 
-请完整克隆仓库。两端共用 [备份规范](shared-spec/backup-v1.schema.json)，Android 互通测试还会读取 [iOS 测试样例](iOS/StudyTrackTests/Fixtures/)。
+</div>
 
-iOS 原生版本与自签 IPA 构建：参见 [iOS 使用与构建说明](iOS/README.md)。iOS 工程位于 `iOS/`，要求 iOS 26+；GitHub Actions 的 `iOS Unsigned IPA` 生成真机 arm64 包供自行签名安装。开发与验证记录见 [实施记录](docs/ios-implementation-progress.md)。
+## 安装
 
-iOS 1.2 / Android V6.0 两端更新：云文件与小组件可靠性修复、最终 B 版品牌、八页完整功能引导、学习阶段与科目继承、跨学期分析、完整备份恢复、统一四标签界面。实际测试、构建和验证边界见 [本轮交付记录](docs/2026-10-24-platform-validation.md)。历史 iOS 1.1 记录见 [体验更新](docs/ios-experience-delivery.md)。
+在 [发布页](https://github.com/Akiro0814/StudyTrack/releases/latest) 展开 **Assets**，按设备选择安装包。标有 **Source code** 的压缩包只包含源码。
 
-学迹是一款面向学生场景的 iOS / Android 成绩记录与分析应用，主打本地离线、多学期管理和可视化分析。iOS 使用 SwiftUI，Android 使用 Compose，并按 iOS 的页面结构、文案、间距、圆角与交互重建主要界面。
+| | |
+|---|---|
+| **Android** | Android 10 及以上。下载文件名以 `-debug.apk` 结尾的调试包，在手机上打开并按系统提示安装。 |
+| **iPhone** | iOS 26 及以上。下载 `-unsigned.ipa` 后需使用有效证书及描述文件签名才能安装。详见 [iOS 签名说明](iOS/README.md)。 |
+| **首次使用** | 创建本机档案，选择学习阶段和学期，添加科目后，在 **首页 → 添加成绩** 录入第一次考试。 |
 
-当前版本已经支持：
-- 首次启动引导
-- 多用户与多学期管理
-- 单条与批量成绩录入
-- 科目管理
-- 首页成绩概览
-- 成绩趋势与统计分析
-- Excel 导入导出
-- 纯白主题与液态玻璃主题
-- 液态玻璃自定义壁纸
-- 小学、初中、高中、大学阶段和 32 个结构化学期
-- 同阶段科目继承、同满分多科比较、整个阶段趋势
-- 用户头像、深浅色、主题色、完整功能引导与删除撤销
-- 包含资源和外观的跨平台完整备份、恢复预览和本机恢复快照
-- Android 桌面小组件，iOS 桌面及锁屏小组件
+> [!IMPORTANT]
+> iPhone 上的 iCloud 和小组件依赖签名所含的权限。重签后的真机小组件和跨设备云传输仍待验证。
 
-## 项目定位
-- 适合学生、家长或需要长期追踪考试成绩的人群
-- 强调离线可用，数据默认仅保存在本地设备
-- 以“快速记录 + 持续分析 + 视觉体验”作为核心设计方向
+## 界面预览
 
-## 核心功能
-### 1. 首次启动引导
-- 首次打开应用会进入欢迎引导页
-- 设置称呼、头像、学习阶段与当前学期
-- 学期名会直接接入应用内的多学期管理，不需要后续再重复创建
+<p align="center">
+  <img src="docs/screenshots/platform-2026-10-24/android-home.png" width="28%" alt="Android 首页显示最近一次数学成绩和本学期统计">
+  <img src="docs/screenshots/platform-2026-10-24/android-xlsx.png" width="28%" alt="Android 导入预览列出有效行数、错误行数和待确认的数学成绩">
+  <img src="docs/screenshots/platform-2026-10-24/ios-home.png" width="28%" alt="iPhone 首页展示最近成绩、等级和添加成绩按钮">
+</p>
 
-### 2. 首页总览
-- 显示当前用户、当前学期
-- 显示最近成绩、最高分、优秀率、科目数等关键指标
-- 提供“添加成绩”“批量录入”等快捷入口
-- 小屏设备下已做导航与顶部布局适配
+画面来自两端的界面测试，成绩为演示数据。更多界面见 [小屏深色录入](docs/screenshots/platform-2026-10-24/android-small-dark-keyboard.png) 和 [测试记录](docs/2026-10-24-platform-validation.md)。
 
-### 3. 科目管理
-- 支持创建、编辑、删除科目
-- 每个科目可配置满分
-- 科目会作为后续成绩录入和统计分析的基础数据
+## 功能
 
-### 4. 成绩记录
-- 支持单条新增成绩
-- 支持编辑已有成绩
-- 支持批量录入同一次考试下多个科目的成绩
-- 可记录以下信息：
-  - 考试名称
-  - 考试日期
-  - 分数
-  - 考试类型
-  - 班排
-  - 年排
-  - 区排
-  - 备注 / 反思
+| 想做什么 | 从哪里开始 | 能看到什么 |
+|---|---|---|
+| [记一次考试](#记录考试) | 首页 | 分数、满分、考试日期和排名 |
+| [整理多门课](#记录考试) | 科目 | 各科记录与本学期表现 |
+| [比较两次考试](#查看趋势) | 成绩分析 | 分数和排名随时间的变化 |
+| [回顾整个学习阶段](#查看趋势) | 成绩分析 | 跨学期的科目表现 |
+| [分开保存多份成绩](#记录考试) | 设置 | 每个本机用户独立的档案 |
+| [导入已有表格](#导入与导出) | 数据与备份 | 待导入的记录和有问题的行 |
+| [导出本学期成绩](#导入与导出) | 数据与备份 | 可在 Excel 中查看的表格 |
+| [换手机](#隐私与备份) | 数据与备份 | 所有用户、学期、成绩和外观设置 |
 
-### 5. 成绩列表
-- 按时间查看全部成绩记录
-- 支持筛选和快速定位
-- 支持跳转编辑和删除
+### 记录考试
 
-### 6. 分析能力
-- 按科目查看成绩趋势
-- 查看平均分、最高分、波动情况等分析结果
-- 支持结合分数和排名做长期观察
+在 **首页 → 添加成绩** 录入单科成绩。拿到整张成绩单时，可以批量录入多科，再补充考试类型、排名和反思。多人共用一台设备时，先在 **设置** 中切换档案，再核对当前学期。
 
-### 7. 多用户模式
-- 支持在同一台设备中管理多个用户
-- 每个用户拥有独立的数据空间
-- 可在设置页中添加、重命名、切换、删除用户
-- 适合家庭共用设备或同一设备上记录多名学生成绩
+### 查看趋势
 
-### 8. 多学期管理
-- 支持开启下一学期、切换、删除和旧学期归类
-- 导入导出和成绩查看都围绕当前学期进行
-- 同阶段新学期继承科目，保留历史成绩；旧自定义学期可手动归类
+打开 **成绩分析**，选中一门课查看分数曲线。如果成绩提高但排名下降，可以切换到排名趋势，对照同一次考试。比较多科时选择满分相同的科目，跨学期回顾时把范围切到整个学习阶段。
 
-### 9. Excel 导入导出
-- 支持将当前学期数据导出为 `.xlsx`
-- 支持从 Excel 导入成绩数据
-- 导入时支持识别以下字段：
-  - 学期
-  - 科目
-  - 考试名称
-  - 时间
-  - 分数
-  - 满分
-  - 分类
-  - 班排
-  - 年排
-  - 区排
-  - 反思
-- 导入失败时会给出格式说明与示例指引
-- 导出内容默认按“每行一条成绩记录”组织
+### 导入与导出
 
-### 10. 个性化与主题
-- 支持 `纯白主题`
-- 支持 `液态玻璃主题`
-- 液态玻璃主题下支持：
-  - 自定义壁纸
-  - 模糊强度调节
-  - 折射高度调节
-  - 折射幅度调节
-  - 玻璃染色调节
-  - 边框强度调节
-  - 增强色彩层次开关
-  - 色差折射开关
-- 壁纸与卡片材质分别设置，纯色卡片和玻璃卡片都可搭配壁纸
-- 支持系统、浅色、深色外观，以及自定义主题色和玻璃背景支撑
+进入 **设置 → 数据与备份**。第一次整理旧成绩时，先导出当前学期的 `.xlsx` 作为列格式参考，再选择要导入的表格。预览中出现错误行时，按行号核对原表，确认有效记录后再导入。
 
-## 界面特点
-- 基于 Jetpack Compose 构建
-- 使用自定义底部导航与卡片系统
-- 纯白主题采用白卡 + 阴影层次
-- 液态玻璃主题基于 `AndroidLiquidGlass / backdrop` 方案实现背景采样与玻璃折射效果
-- 全局点击区域已统一为圆角裁切的按压反馈
+## 隐私与备份
 
-## 技术栈
-- 语言：Kotlin
-- UI：Jetpack Compose + Material 3
-- 架构：MVVM
-- 依赖注入：Hilt
-- 本地数据库：Room
-- 本地偏好存储：DataStore
-- 导航：Navigation Compose
-- 图表：Compose Canvas 自绘曲线（旧页面依赖暂保留）
-- 图片加载：Coil
-- Excel 处理：Apache POI
-- 液态玻璃效果：`io.github.kyant0:backdrop`
+无需注册即可在本机记录和分析成绩。通过系统文件选择器导出时，选择本机目录即可保留在设备上。选择云盘目录后，文件由相应的云服务传输。
 
-## 环境要求
-- Android Studio 最新稳定版
-- 已验证 JDK 21 / Gradle 9.5；Android SDK Platform 37.0
-- `minSdk = 29`
-- `targetSdk = 36`
-- `compileSdk = release(37) { minorApiLevel = 0 }`
+iPhone 可在 **设置 → 数据与备份 → iCloud 云备份与恢复** 中选择文件夹。停止使用自选目录时，点 **解除此文件夹授权**。写入文件夹后，请在另一台设备确认文件已同步。
 
-## 快速开始
-### 1. 克隆项目
-```bash
-git clone https://github.com/Akiro0814/StudyTrack.git
-cd StudyTrack/Android
-```
+> [!WARNING]
+> 完整备份没有加密，包含所有本机用户的成绩、头像和壁纸。恢复会替换目标设备的全部数据。请先备份目标设备，再核对恢复预览中的用户、学期和记录数。
 
-### 2. 使用 Android Studio 打开
-- 打开仓库中的 `Android/`，下列 Gradle 命令都在该目录执行，产物路径以仓库根目录为准
-- 等待 Gradle 同步完成
+**从 Android 换到 iPhone，能保留以前的成绩吗？**<br>
+可以。在旧设备导出 `.studytrackbackup`，将文件传到新设备后，在 **数据与备份** 中选择完整恢复。仅需分享一个学期的成绩时，用 Excel 导出即可。
 
-### 3. 运行调试版本
-```bash
-./gradlew :app:assembleDebug
-```
+## 参与开发
 
-Windows:
+Android 端使用 Kotlin 和 Jetpack Compose，iOS 端使用 SwiftUI。请按 [分支约定](docs/branches.md) 选择开发入口，参考 [Android 构建](docs/android-build.md)、[iOS 构建与测试](iOS/README.md) 和 [备份格式](shared-spec/backup-v1.schema.json)。
+提交 [问题反馈](https://github.com/Akiro0814/StudyTrack/issues) 时请附上系统版本、操作步骤和已遮盖个人信息的截图。
 
-```bash
-.\gradlew.bat :app:assembleDebug
-```
+## 致谢与许可
 
-### 4. 运行 Kotlin 编译检查
-```bash
-./gradlew :app:compileDebugKotlin
-```
+感谢 [Apache POI](https://poi.apache.org/) 提供 Android 表格读写支持，以及 [GRDB.swift](https://github.com/groue/GRDB.swift) 和 [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 提供 iOS 数据库与归档支持。依赖版本见 [Android 配置](Android/app/build.gradle.kts) 与 [Swift 包清单](iOS/Package.swift)。
 
-Windows:
-
-```bash
-.\gradlew.bat :app:compileDebugKotlin
-```
-
-### 5. 输出 APK
-```bash
-./gradlew :app:assembleRelease
-```
-
-输出目录：
-- Debug APK：`Android/app/build/outputs/apk/debug/`
-- Release APK：`Android/app/build/outputs/apk/release/`
-
-## 导入格式说明
-推荐表头顺序如下：
-
-```text
-学期 | 科目 | 考试名称 | 时间 | 分数 | 满分 | 分类 | 班排 | 年排 | 区排 | 反思
-```
-
-说明：
-- `学期` 列可选，未提供时默认导入到当前学期
-- `时间` 建议使用 `yyyy-MM-dd`
-- `科目`、`时间`、`分数` 为核心字段
-- 可先从应用导出一份 Excel，再按同样格式编辑后重新导入
-
-## 项目结构
-```text
-Android/app/src/main/java/com/repea/studytrack/
-├─ data/              本地数据库、实体、DAO
-├─ di/                Hilt 注入模块
-├─ repository/        仓库层与偏好配置
-├─ ui/
-│  ├─ components/     Compose 通用组件
-│  ├─ navigation/     页面导航
-│  ├─ parity/         当前两端统一界面与导航
-│  ├─ screens/        旧界面代码，当前入口不路由到此处
-│  └─ theme/          主题、颜色与样式
-├─ utils/             Excel、评分等工具
-└─ viewmodel/         页面状态与业务逻辑
-```
-
-## 当前版本说明
-- Android：`V6.0.0`（60000）；iOS：`1.2.0`
-- 当前方向：围绕“成绩管理 + 多学期 + 高质量本地 UI”持续迭代
-
-## 隐私说明
-- 当前版本不依赖服务器
-- 用户数据默认仅保存在本地设备
-- 导入导出通过系统文件选择器完成
-
-## 开源说明
-- 本项目用于学习、展示和个人项目迭代
-- 若你要二次修改或发布，请自行确认第三方依赖许可证和素材使用范围
+仓库尚未声明项目许可证，也未提供完整的第三方许可清单。代码与素材的再分发授权待确认。
