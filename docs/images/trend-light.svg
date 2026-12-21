@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 126" width="940" height="126">
+<title>学迹 · 八次考试的示意趋势</title>
+<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#395bd5" stop-opacity=".26"/><stop offset="1" stop-color="#395bd5" stop-opacity="0"/></linearGradient></defs>
+<rect width="940" height="126" rx="23" fill="#eff4ff"/>
+<path d="M36 30H904 M36 63H904 M36 96H904" stroke="#ccdaf8" stroke-dasharray="4 6"/>
+<polygon points="56,120 56,99 174,74 292,89 410,47 528,62 646,38 764,49 882,19 882,120" fill="url(#shade)"/>
+<g stroke="#395bd5" stroke-width="4" fill="#eff4ff"><polyline points="56,99 174,74 292,89 410,47 528,62 646,38 764,49 882,19" stroke-linejoin="round" fill="none"/><circle cx="56" cy="99" r="6"/><circle cx="174" cy="74" r="6"/><circle cx="292" cy="89" r="6"/><circle cx="410" cy="47" r="6"/><circle cx="528" cy="62" r="6"/><circle cx="646" cy="38" r="6"/><circle cx="764" cy="49" r="6"/><circle cx="882" cy="19" r="6"/></g>
+</svg>
