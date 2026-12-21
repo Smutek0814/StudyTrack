@@ -1,8 +1,17 @@
 # 学迹 StudyTrack · Android
 
-当前是默认的 **Android** 分支，应用代码位于 `app/`。iOS 开发与交付请切换到 [iOS 分支](https://github.com/Akiro0814/StudyTrack/tree/iOS)。两个分支的用途、共享目录和同步方式见 [分支说明](docs/branches.md)。
+当前是默认的 **Android** 分支，应用代码位于 `Android/app/`。iOS 开发与交付请切换到 [iOS 分支](https://github.com/Akiro0814/StudyTrack/tree/iOS)。两个分支的用途、共享目录和同步方式见 [分支说明](docs/branches.md)。
 
-iOS 原生版本与自签 IPA 构建：参见 [iOS 使用与构建说明](ios/README.md)。iOS 工程位于 `ios/`，要求 iOS 26+；GitHub Actions 的 `iOS Unsigned IPA` 生成真机 arm64 包供自行签名安装。开发与验证记录见 [实施记录](docs/ios-implementation-progress.md)。
+## 工程入口
+
+| 平台 | 打开方式 | 开发分支 |
+| --- | --- | --- |
+| [Android](Android/) | 用 Android Studio 打开 Android 目录，Gradle 模块为 `:app` | Android |
+| [iOS](iOS/README.md) | 在 macOS 上用 XcodeGen 生成 Xcode 工程 | iOS |
+
+请完整克隆仓库。两端共用 [备份规范](shared-spec/backup-v1.schema.json)，Android 互通测试还会读取 [iOS 测试样例](iOS/StudyTrackTests/Fixtures/)。
+
+iOS 原生版本与自签 IPA 构建：参见 [iOS 使用与构建说明](iOS/README.md)。iOS 工程位于 `iOS/`，要求 iOS 26+；GitHub Actions 的 `iOS Unsigned IPA` 生成真机 arm64 包供自行签名安装。开发与验证记录见 [实施记录](docs/ios-implementation-progress.md)。
 
 iOS 1.2 / Android V6.0 两端更新：云文件与小组件可靠性修复、最终 B 版品牌、八页完整功能引导、学习阶段与科目继承、跨学期分析、完整备份恢复、统一四标签界面。实际测试、构建和验证边界见 [本轮交付记录](docs/2026-10-24-platform-validation.md)。历史 iOS 1.1 记录见 [体验更新](docs/ios-experience-delivery.md)。
 
@@ -145,11 +154,11 @@ iOS 1.2 / Android V6.0 两端更新：云文件与小组件可靠性修复、最
 ### 1. 克隆项目
 ```bash
 git clone https://github.com/Akiro0814/StudyTrack.git
-cd StudyTrack
+cd StudyTrack/Android
 ```
 
 ### 2. 使用 Android Studio 打开
-- 直接打开项目根目录
+- 打开仓库中的 `Android/`，下列 Gradle 命令都在该目录执行，产物路径以仓库根目录为准
 - 等待 Gradle 同步完成
 
 ### 3. 运行调试版本
@@ -180,8 +189,8 @@ Windows:
 ```
 
 输出目录：
-- Debug APK：`app/build/outputs/apk/debug/`
-- Release APK：`app/build/outputs/apk/release/`
+- Debug APK：`Android/app/build/outputs/apk/debug/`
+- Release APK：`Android/app/build/outputs/apk/release/`
 
 ## 导入格式说明
 推荐表头顺序如下：
@@ -198,7 +207,7 @@ Windows:
 
 ## 项目结构
 ```text
-app/src/main/java/com/repea/studytrack/
+Android/app/src/main/java/com/repea/studytrack/
 ├─ data/              本地数据库、实体、DAO
 ├─ di/                Hilt 注入模块
 ├─ repository/        仓库层与偏好配置

@@ -1,13 +1,15 @@
 # 分支与目录
 
+两个分支使用相同目录结构。Android Studio 打开 `Android/`，Gradle 命令在该目录执行。iOS 构建脚本从仓库根目录运行，详见 [iOS 构建说明](../iOS/README.md)。
+
 仓库只维护两个长期分支：
 
 | 分支 | 用途 | 构建入口 |
 | --- | --- | --- |
-| [Android](https://github.com/Akiro0814/StudyTrack/tree/Android) | 默认分支，Android 应用开发与交付 | `app/`、Gradle、Android Verification |
-| [iOS](https://github.com/Akiro0814/StudyTrack/tree/iOS) | iOS 应用开发与交付 | `ios/`、XcodeGen、iOS CI / Unsigned IPA |
+| [Android](https://github.com/Akiro0814/StudyTrack/tree/Android) | 默认分支，Android 应用开发与交付 | `Android/app/`、Gradle、Android Verification |
+| [iOS](https://github.com/Akiro0814/StudyTrack/tree/iOS) | iOS 应用开发与交付 | `iOS/`、XcodeGen、iOS CI / Unsigned IPA |
 
-两个分支均保留已有完整代码与历史，避免清理分支时丢失已完成的跨平台更新。平台目录、共享备份契约和独立测试夹具共同维护；Android 的互通测试仍读取 `ios/StudyTrackTests/Fixtures/`，因此该目录不应在 Android 分支中删除。
+两个分支均保留已有完整代码与历史，避免清理分支时丢失已完成的跨平台更新。平台目录、共享备份契约和独立测试夹具共同维护；Android 的互通测试仍读取 `iOS/StudyTrackTests/Fixtures/`，因此该目录不应在 Android 分支中删除。
 
 - Android 改动从 `Android` 分支开始，PR 目标为 `Android`。
 - iOS 改动从 `iOS` 分支开始，PR 目标为 `iOS`。

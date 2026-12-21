@@ -3,14 +3,14 @@
 import json, pathlib, plistlib, zipfile
 import jsonschema, openpyxl, yaml
 root=pathlib.Path(__file__).resolve().parents[2]
-for path in [root/'ios/project.yml', *sorted((root/'.github/workflows').glob('*.yml'))]:
+for path in [root/'iOS/project.yml', *sorted((root/'.github/workflows').glob('*.yml'))]:
     with path.open() as f: yaml.safe_load(f)
-for path in [root/'ios/Toolchain.lock.json',root/'ios/Package.resolved',root/'ios/StudyTrack/Resources/Localizable.xcstrings']:
+for path in [root/'iOS/Toolchain.lock.json',root/'iOS/Package.resolved',root/'iOS/StudyTrack/Resources/Localizable.xcstrings']:
     json.loads(path.read_text())
-plistlib.loads((root/'ios/StudyTrack/Resources/PrivacyInfo.xcprivacy').read_bytes())
+plistlib.loads((root/'iOS/StudyTrack/Resources/PrivacyInfo.xcprivacy').read_bytes())
 schema=json.loads((root/'shared-spec/backup-v1.schema.json').read_text())
 jsonschema.Draft202012Validator.check_schema(schema)
-for path in [root/'ios/StudyTrackTests/Fixtures/golden.studytrackbackup',root/'artifacts/ios-export.studytrackbackup']:
+for path in [root/'iOS/StudyTrackTests/Fixtures/golden.studytrackbackup',root/'artifacts/ios-export.studytrackbackup']:
     if not path.exists(): raise SystemExit(f'Missing generated artifact: {path}')
     with zipfile.ZipFile(path) as z:
         for filename,ref in [('data.json',None),('manifest.json','manifest'),('preferences.json','preferences')]:

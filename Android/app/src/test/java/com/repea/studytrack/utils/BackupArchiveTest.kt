@@ -5,7 +5,7 @@ import org.junit.Test
 import java.io.File
 
 class BackupArchiveTest {
-    private fun fixture(name: String) = File("../ios/StudyTrackTests/Fixtures/$name").readBytes()
+    private fun fixture(name: String) = File("../../iOS/StudyTrackTests/Fixtures/$name").readBytes()
     @Test fun importsIndependentIOSGoldenBackup() {
         val archive = BackupArchive.decode(fixture("golden.studytrackbackup"))
         assertEquals(2,archive.data.getJSONArray("users").length())

@@ -28,6 +28,6 @@
 
 ## 4. 交付
 
-- [x] `node ios/Scripts/check-contracts.mjs`、Swift 核心回归、三机型 UI、带图片 UI 截图检查。
+- [x] `node iOS/Scripts/check-contracts.mjs`、Swift 核心回归、三机型 UI、带图片 UI 截图检查。
 - [x] Release iphoneos IPA；读取 Info.plist、arm64、CRC、散列，写入交付记录。
 - [x] 将源码同步原工作目录，推送已有开发分支，提供新 IPA 和明确验证范围。

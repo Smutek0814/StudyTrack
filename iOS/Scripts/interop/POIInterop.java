@@ -14,7 +14,7 @@ public class POIInterop {
             row.createCell(0).setCellValue("秋季"); row.createCell(1).setCellValue("数学"); row.createCell(2).setCellValue("=文字");
             row.createCell(3).setCellValue("2026-10-12"); row.createCell(4).setCellValue(89.5); row.createCell(5).setCellValue(100);
             row.createCell(6).setCellValue("月考"); row.createCell(8).setCellValue(1); row.createCell(10).setCellValue("中文\n第二行");
-            try(var out=Files.newOutputStream(root.resolve("ios/StudyTrackTests/Fixtures/android-poi.xlsx"))) { book.write(out); }
+            try(var out=Files.newOutputStream(root.resolve("iOS/StudyTrackTests/Fixtures/android-poi.xlsx"))) { book.write(out); }
         }
         try (Workbook book=WorkbookFactory.create(root.resolve("artifacts/ios-export.xlsx").toFile(),null,true)) {
             Sheet sheet=book.getSheetAt(0); Row row=sheet.getRow(1);

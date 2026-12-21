@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [Android]
-    paths: ['app/**', 'ios/StudyTrackTests/Fixtures/**', 'build.gradle.kts', 'gradle/**', 'gradle.properties', 'gradlew*', 'settings.gradle.kts', '.github/workflows/android-migration.yml']
+    paths: ['Android/**', 'iOS/StudyTrackTests/Fixtures/**', 'shared-spec/**', '.github/workflows/android-migration.yml']
   pull_request:
     branches: [Android]
-    paths: ['app/**', 'ios/StudyTrackTests/Fixtures/**', 'build.gradle.kts', 'gradle/**', 'gradle.properties', 'gradlew*', 'settings.gradle.kts', '.github/workflows/android-migration.yml']
+    paths: ['Android/**', 'iOS/StudyTrackTests/Fixtures/**', 'shared-spec/**', '.github/workflows/android-migration.yml']
 permissions:
   contents: read
 concurrency:
@@ -28,14 +28,15 @@ jobs:
       - name: Prepare SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0'
-          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > Android/local.properties
       - name: Build, lint and test Android
+        working-directory: Android
         run: gradle -Dorg.gradle.java.home="$JAVA_HOME" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-verification
           path: |
-            app/build/reports/tests/
-            app/build/reports/lint-results-debug.*
-            app/build/outputs/apk/
+            Android/app/build/reports/tests/
+            Android/app/build/reports/lint-results-debug.*
+            Android/app/build/outputs/apk/

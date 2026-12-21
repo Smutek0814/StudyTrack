@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-python3 ios/Scripts/probe-environment.py
+python3 iOS/Scripts/probe-environment.py
 export DEVELOPER_DIR="$(python3 -c 'import json; print(json.load(open("artifacts/Toolchain.candidate.json"))["developerDirectory"])')"
-cd ios
+cd iOS
 xcodegen generate --spec project.yml
 mkdir -p StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
 cp Package.resolved StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

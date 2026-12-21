@@ -47,7 +47,7 @@
 - UI 覆盖完整八页引导、首次科目创建后继续录入、编辑/左滑删除、阶段/学期区分、系统 Files 选择真实 XLSX 并导入、壁纸、深色与无障碍字号、小组件帮助及刷新。
 - 云文件宿主用例覆盖授权跨实例保留、本地目录写入/列出/读取、取消及超限不留下半个文件。这些证明文件管线，不证明真实 iCloud 服务器传输。
 - 已获取 [iphoneos ARM64 Release 构建](https://github.com/Akiro0814/StudyTrack/actions/runs/40078359967)，版本 1.2.0 build 32。IPA 包内主程序与扩展均为真机 ARM64，包含 WidgetKit 扩展及 AppIntents 元数据、文档类型和 iCloud 声明，Release 不含 UI 测试入口。
-- 本机再运行 `node ios/Scripts/check-contracts.mjs` 与 `check-school-contracts.mjs` 检查数据库契约。
+- 本机再运行 `node iOS/Scripts/check-contracts.mjs` 与 `check-school-contracts.mjs` 检查数据库契约。
 
 ### Android
 
@@ -68,8 +68,8 @@
 
 - iOS `ios-build32/artifacts/StudyTrack-unsigned.ipa`，7,277,932 字节。
 - iOS SHA-256：`8e6525ad75787f1d1ef454f367b113c8575383870be4be645343557f26a88d3f`。
-- Android Debug：`app/build/outputs/apk/debug/app-debug.apk`，使用开发调试证书，可安装测试。
-- Android Release：`app/build/outputs/apk/release/app-release-unsigned.apk`，尚未配置发布证书。
+- Android Debug：`Android/app/build/outputs/apk/debug/app-debug.apk`，使用开发调试证书，可安装测试。
+- Android Release：`Android/app/build/outputs/apk/release/app-release-unsigned.apk`，尚未配置发布证书。
 - 便捷文件位于 `artifacts/2026-10-24-platform/deliverables/`，含安装说明、`artifacts.json` 和 `SHA256SUMS.txt`。
 - Android Debug SHA-256：`f0403d03d59d6c3eacb7907bb0fe912bf04b8e47fbd94c7a0dd46ac3299e4c9d`，96,195,825 字节。
 - Android Release（未签名）SHA-256：`9917b7a7707f04e093c97debd2d1bdc6ca57ae61550520a3f8737d13c8d71f42`，73,953,716 字节。

@@ -9,10 +9,10 @@ on:
         default: all
   pull_request:
     branches: [iOS]
-    paths: ['ios/**', 'shared-spec/**', '.github/workflows/ios-*.yml']
+    paths: ['iOS/**', 'shared-spec/**', '.github/workflows/ios-*.yml']
   push:
     branches: [iOS]
-    paths: ['ios/**', 'shared-spec/**', '.github/workflows/ios-*.yml']
+    paths: ['iOS/**', 'shared-spec/**', '.github/workflows/ios-*.yml']
 permissions:
   contents: read
 concurrency:
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: devices
-        run: python3 -c 'import json,os; ids=json.load(open("ios/Toolchain.lock.json"))["deviceTypeIDs"]; assert ids; open(os.environ["GITHUB_OUTPUT"],"a").write("devices="+json.dumps(ids)+"\n")'
+        run: python3 -c 'import json,os; ids=json.load(open("iOS/Toolchain.lock.json"))["deviceTypeIDs"]; assert ids; open(os.environ["GITHUB_OUTPUT"],"a").write("devices="+json.dumps(ids)+"\n")'
   simulator:
     needs: matrix
     strategy:
@@ -45,27 +45,27 @@ jobs:
           node-version: '24'
       - name: Check database contracts
         run: |
-          node ios/Scripts/check-contracts.mjs
-          node ios/Scripts/check-school-contracts.mjs
+          node iOS/Scripts/check-contracts.mjs
+          node iOS/Scripts/check-school-contracts.mjs
       - name: Select locked Apple toolchain
         run: |
-          python3 ios/Scripts/probe-environment.py
+          python3 iOS/Scripts/probe-environment.py
           python3 -c 'import json,os; p=json.load(open("artifacts/Toolchain.candidate.json")); open(os.environ["GITHUB_ENV"],"a").write("DEVELOPER_DIR="+p["developerDirectory"]+"\n")'
       - name: Install pinned XcodeGen
-        run: bash ios/Scripts/install-xcodegen.sh
+        run: bash iOS/Scripts/install-xcodegen.sh
       - uses: actions/cache@v4
         with:
           path: |
-            ios/.build
-            ios/.spm
-          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/Package.resolved', 'ios/Toolchain.lock.json') }}
+            iOS/.build
+            iOS/.spm
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('iOS/Package.resolved', 'iOS/Toolchain.lock.json') }}
       - name: Core tests
-        working-directory: ios
+        working-directory: iOS
         run: |
           set -o pipefail
           swift test --parallel 2>&1 | tee ../core-tests.log
       - name: Simulator matrix
-        run: bash ios/Scripts/test-simulator.sh
+        run: bash iOS/Scripts/test-simulator.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -73,6 +73,6 @@ jobs:
           path: |
             artifacts/
             core-tests.log
-            ios/Package.resolved
-            ios/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            iOS/Package.resolved
+            iOS/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           retention-days: 14
