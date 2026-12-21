@@ -9,7 +9,7 @@
 
 **给学生用的离线成绩册，记录每次考试，比较不同学期的变化。**
 
-![Android 10+](https://img.shields.io/badge/Android-10%2B-405CC7?style=flat-square) ![Build APK debug](https://img.shields.io/badge/Build-APK_debug-405CC7?style=flat-square) ![Excel XLSX](https://img.shields.io/badge/Excel-XLSX-405CC7?style=flat-square)
+![Android 10+](https://img.shields.io/badge/Android-10%2B-405CC7?style=flat-square) ![Build APK debug](https://img.shields.io/badge/Build-APK_debug-405CC7?style=flat-square) ![Excel XLSX](https://img.shields.io/badge/Excel-XLSX-405CC7?style=flat-square) [![License MIT](https://img.shields.io/badge/License-MIT-405CC7?style=flat-square)](LICENSE)
 
 [**下载调试版 APK**](https://github.com/Akiro0814/StudyTrack/releases/latest) · [安装](#安装) · [功能](#功能) · [隐私与备份](#隐私与备份) · [iOS 版](https://github.com/Akiro0814/StudyTrack/tree/iOS) · [问题反馈](https://github.com/Akiro0814/StudyTrack/issues)
 
@@ -84,4 +84,4 @@ Android 端使用 Kotlin 和 Jetpack Compose，iOS 端使用 SwiftUI。请按 [�
 
 感谢 [Apache POI](https://poi.apache.org/) 提供 Android 表格读写支持，以及 [GRDB.swift](https://github.com/groue/GRDB.swift) 和 [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 提供 iOS 数据库与归档支持。依赖版本见 [Android 配置](Android/app/build.gradle.kts) 与 [Swift 包清单](iOS/Package.swift)。
 
-仓库尚未声明项目许可证，也未提供完整的第三方许可清单。代码与素材的再分发授权待确认。
+学迹采用 [MIT 许可证](LICENSE)。第三方依赖和素材仍适用各自的许可条款。
