@@ -22,8 +22,8 @@ jobs:
       BUILD_NUMBER: ${{ inputs.build_number }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash ios/Scripts/install-xcodegen.sh
-      - run: python3 ios/Scripts/probe-environment.py
+      - run: bash iOS/Scripts/install-xcodegen.sh
+      - run: python3 iOS/Scripts/probe-environment.py
       - name: Archive and upload
         env:
           SIGNING_P12_BASE64: ${{ secrets.SIGNING_P12_BASE64 }}
@@ -32,7 +32,7 @@ jobs:
           ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: bash ios/Scripts/testflight.sh
+        run: bash iOS/Scripts/testflight.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

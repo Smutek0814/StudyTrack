@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [iOS]
-    paths: ['ios/StudyTrack/**', 'ios/StudyTrackWidgets/**', 'ios/Config/**', 'ios/project.yml', 'ios/Package.*', 'ios/Toolchain.lock.json', 'ios/Scripts/build-unsigned-ipa.sh', '.github/workflows/ios-ipa.yml']
+    paths: ['iOS/StudyTrack/**', 'iOS/StudyTrackWidgets/**', 'iOS/Config/**', 'iOS/project.yml', 'iOS/Package.*', 'iOS/Toolchain.lock.json', 'iOS/Scripts/build-unsigned-ipa.sh', '.github/workflows/ios-ipa.yml']
 permissions:
   contents: read
 concurrency:
@@ -18,9 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned generator
-        run: bash ios/Scripts/install-xcodegen.sh
+        run: bash iOS/Scripts/install-xcodegen.sh
       - name: Build arm64 device IPA for self-signing
-        run: bash ios/Scripts/build-unsigned-ipa.sh
+        run: bash iOS/Scripts/build-unsigned-ipa.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -28,5 +28,5 @@ jobs:
           path: |
             artifacts/StudyTrack-unsigned.ipa
             artifacts/ipa-*
-            ios/Package.resolved
+            iOS/Package.resolved
           retention-days: 30

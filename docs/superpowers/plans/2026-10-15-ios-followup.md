@@ -16,4 +16,4 @@
 - [x] 本地数据库契约验证；macOS 核心测试 + 三款 iPhone 模拟器 + Release；读取失败日志再修复，不把静态检查当作编译证据。
 - [x] 检查截图、下载并核验新 IPA 版本/扩展/摘要；保留旧 build24，更新本轮验收报告。
 
-测试命令：Windows `node ios/Scripts/check-contracts.mjs` 与 `node ios/Scripts/check-school-contracts.mjs`；macOS `cd ios && swift test --parallel`、`bash ios/Scripts/test-simulator.sh`、`bash ios/Scripts/build-unsigned-ipa.sh`。macOS 由现有 GitHub Actions 执行。
+测试命令：Windows `node iOS/Scripts/check-contracts.mjs` 与 `node iOS/Scripts/check-school-contracts.mjs`；macOS `cd iOS && swift test --parallel`、`bash iOS/Scripts/test-simulator.sh`、`bash iOS/Scripts/build-unsigned-ipa.sh`。macOS 由现有 GitHub Actions 执行。

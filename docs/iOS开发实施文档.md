@@ -65,20 +65,20 @@
 关键证据路径：
 
 ```text
-app/build.gradle.kts
-app/src/main/java/com/repea/studytrack/data/local/AppDatabase.kt
-app/src/main/java/com/repea/studytrack/data/local/entity/
-app/src/main/java/com/repea/studytrack/data/local/dao/
-app/src/main/java/com/repea/studytrack/repository/StudyRepositoryImpl.kt
-app/src/main/java/com/repea/studytrack/viewmodel/SettingsViewModel.kt
-app/src/main/java/com/repea/studytrack/viewmodel/UserManagerViewModel.kt
-app/src/main/java/com/repea/studytrack/utils/ExcelHelper.kt
-app/src/main/java/com/repea/studytrack/utils/GradeCalculator.kt
-app/src/main/java/com/repea/studytrack/ui/screens/HomeScreen.kt
-app/src/main/java/com/repea/studytrack/ui/screens/AnalysisScreen.kt
-app/src/main/java/com/repea/studytrack/ui/components/GlassComponents.kt
-app/src/main/java/com/repea/studytrack/ui/components/SimpleLineChart.kt
-app/src/main/java/com/repea/studytrack/ui/components/SimplePieChart.kt
+Android/app/build.gradle.kts
+Android/app/src/main/java/com/repea/studytrack/data/local/AppDatabase.kt
+Android/app/src/main/java/com/repea/studytrack/data/local/entity/
+Android/app/src/main/java/com/repea/studytrack/data/local/dao/
+Android/app/src/main/java/com/repea/studytrack/repository/StudyRepositoryImpl.kt
+Android/app/src/main/java/com/repea/studytrack/viewmodel/SettingsViewModel.kt
+Android/app/src/main/java/com/repea/studytrack/viewmodel/UserManagerViewModel.kt
+Android/app/src/main/java/com/repea/studytrack/utils/ExcelHelper.kt
+Android/app/src/main/java/com/repea/studytrack/utils/GradeCalculator.kt
+Android/app/src/main/java/com/repea/studytrack/ui/screens/HomeScreen.kt
+Android/app/src/main/java/com/repea/studytrack/ui/screens/AnalysisScreen.kt
+Android/app/src/main/java/com/repea/studytrack/ui/components/GlassComponents.kt
+Android/app/src/main/java/com/repea/studytrack/ui/components/SimpleLineChart.kt
+Android/app/src/main/java/com/repea/studytrack/ui/components/SimplePieChart.kt
 ```
 
 ## 3. 技术路线与依赖决策
@@ -112,7 +112,7 @@ SwiftUI 负责界面，Observation 管理界面状态，Swift Concurrency 管理
 - XcodeGen 固定 tag 和下载摘要，不能把 `brew install xcodegen` 的浮动结果当锁定版本。
 - CI 开头输出 Xcode、Swift、SDK、模拟器 runtime、XcodeGen 及依赖 revision。
 - macOS 标签只固定镜像系列，不是不可变系统快照；同标签变更也必须有失败报告。
-- 不为尚未跑通的依赖编造“已验证版本”。M0 产出 `ios/Toolchain.lock.json`，记录实际可用组合。
+- 不为尚未跑通的依赖编造“已验证版本”。M0 产出 `iOS/Toolchain.lock.json`，记录实际可用组合。
 
 ### 3.3 KMP 的后续边界
 
@@ -126,8 +126,8 @@ SwiftUI 负责界面，Observation 管理界面状态，Swift Concurrency 管理
 
 ```text
 StudyTrack/
-├─ app/                              # 现有 Android
-├─ ios/
+├─ Android/app/                              # 现有 Android
+├─ iOS/
 │  ├─ project.yml                     # XcodeGen 唯一工程配置源
 │  ├─ Config/{Debug,Release}.xcconfig
 │  ├─ Toolchain.lock.json
@@ -584,7 +584,7 @@ Windows 可编辑 Swift、JSON、YAML、资源，运行文档/格式/schema检�
 
 ### 13.2 仓库与构建设置
 
-- monorepo保留Android `app/`，新增 `ios/`；iOS路径变化触发iOS CI。
+- monorepo保留Android `Android/app/`，新增 `iOS/`；iOS路径变化触发iOS CI。
 - 将 `.swift`、`.yml`、`.sh` 设为LF；脚本CI显式 `bash` 调用，避免Windows丢失执行位。
 - 提交 `project.yml`、xcconfig、Package.resolved、脚本、夹具；不提交DerivedData、Archive、IPA、证书私钥。
 - Xcode项目由固定XcodeGen生成；锁文件通过CI初始化任务生成并回收为artifact后人工纳入仓库，不让普通CI自动改主分支。
@@ -611,7 +611,7 @@ M0先创建手动环境探针，仅输出：`xcodebuild -version`、`swift --ver
 | 工作流 | 触发 | 权限/凭证 | 必需产物 |
 |---|---|---|---|
 | `ios-environment` | 手动 | contents:read，无签名 | environment.json、工具清单 |
-| `ios-ci` | PR/push/手动；路径含ios/shared-spec | contents:read，无发布secret | xcodebuild.log、xcresult、截图、测试汇总 |
+| `ios-ci` | PR/push/手动；路径含 iOS/ 或 shared-spec/ | contents:read，无发布secret | xcodebuild.log、xcresult、截图、测试汇总 |
 | `ios-testflight` | 手动或受保护的 `ios-v*` tag | 可信代码、发布environment、签名secret | Archive、dSYM、上传结果、版本/SHA |
 
 普通CI使用 `concurrency` 取消旧提交任务；发布任务不因新提交自动取消。失败保留报告；不要只上传成功时的截图。缓存SPM下载与解析结果，key包含OS/架构/Xcode/依赖锁摘要；不缓存钥匙串和描述文件。
@@ -625,10 +625,10 @@ name: ios-ci
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['ios/**', 'shared-spec/**', '.github/workflows/ios-ci.yml']
+    paths: ['iOS/**', 'shared-spec/**', '.github/workflows/ios-ci.yml']
   push:
     branches: [main]
-    paths: ['ios/**', 'shared-spec/**', '.github/workflows/ios-ci.yml']
+    paths: ['iOS/**', 'shared-spec/**', '.github/workflows/ios-ci.yml']
 permissions:
   contents: read
 concurrency:
@@ -649,24 +649,24 @@ jobs:
           xcodebuild -showsdks > artifacts/sdks.txt
           xcrun simctl list -j > artifacts/simulators.json
       - name: Install locked generator
-        run: bash ios/Scripts/install-xcodegen.sh
+        run: bash iOS/Scripts/install-xcodegen.sh
       - name: Generate project
-        working-directory: ios
+        working-directory: iOS
         run: xcodegen generate --spec project.yml
       - name: Restore dependency lock into generated project
         run: |
-          lock_dir=ios/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          lock_dir=iOS/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
           mkdir -p "$lock_dir"
-          cp ios/DependencyLocks/Package.resolved "$lock_dir/Package.resolved"
+          cp iOS/DependencyLocks/Package.resolved "$lock_dir/Package.resolved"
       - name: Resolve dependencies
         run: |
           xcodebuild -resolvePackageDependencies \
-            -project ios/StudyTrack.xcodeproj -scheme StudyTrack \
+            -project iOS/StudyTrack.xcodeproj -scheme StudyTrack \
             -onlyUsePackageVersionsFromResolvedFile
       - name: Start locked simulator
         id: simulator
         run: |
-          udid=$(bash ios/Scripts/create-simulator.sh)
+          udid=$(bash iOS/Scripts/create-simulator.sh)
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
       - name: Test
         env:
@@ -674,7 +674,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project ios/StudyTrack.xcodeproj -scheme StudyTrack \
+            -project iOS/StudyTrack.xcodeproj -scheme StudyTrack \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath .build/ios \
             -resultBundlePath artifacts/StudyTrack.xcresult \
@@ -694,16 +694,16 @@ jobs:
 
 #### Package.resolved位置与引导闭环
 
-本方案用 `.xcodeproj` 的共享内置workspace，仓库规范锁文件保存为 `ios/DependencyLocks/Package.resolved`。Xcode读取的位置是 `ios/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`；后者属于生成工程，不能假定重新生成后仍存在。
+本方案用 `.xcodeproj` 的共享内置workspace，仓库规范锁文件保存为 `iOS/DependencyLocks/Package.resolved`。Xcode读取的位置是 `iOS/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`；后者属于生成工程，不能假定重新生成后仍存在。
 
 第一次引导：生成工程 → 不加严格锁标志解析依赖 → 将Xcode生成路径的锁复制到规范路径 → 上传为初始化artifact → 维护者将规范锁纳入仓库。常规CI：生成工程 → 创建Xcode锁目录并复制规范锁 → 严格解析 → 比较锁未被意外改写。上方模板中的锁恢复步骤也可提取为脚本：
 
 ```yaml
       - name: Restore dependency lock into generated project
         run: |
-          lock_dir=ios/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          lock_dir=iOS/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
           mkdir -p "$lock_dir"
-          cp ios/DependencyLocks/Package.resolved "$lock_dir/Package.resolved"
+          cp iOS/DependencyLocks/Package.resolved "$lock_dir/Package.resolved"
 ```
 
 锁路径先以M0实际Xcode输出核实并固定；若改用显式workspace，须同步改配置、命令和路径。M0退出条件增加：删除生成工程后重建，在无隐式本地锁的环境中仍严格解析到同一revision。若M0空工程还未声明任何SPM依赖，先跳过解析/锁复制；首次加入GRDB时完成上述引导，不能伪造空锁文件。

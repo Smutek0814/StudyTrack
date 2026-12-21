@@ -35,7 +35,7 @@ Excel 引擎候选的实施取舍：使用 ZIPFoundation + Foundation XMLParser 
 
 | 范围 | 文件入口与行为 |
 |---|---|
-| M0 工程与构建 | `ios/project.yml`、3 个 Xcode targets、独立 StudyTrackCore package、精确 SPM 版本与 Package.resolved、固定 XcodeGen 2.44.1 / 实测下载散列 |
+| M0 工程与构建 | `iOS/project.yml`、3 个 Xcode targets、独立 StudyTrackCore package、精确 SPM 版本与 Package.resolved、固定 XcodeGen 2.44.1 / 实测下载散列 |
 | M1 数据基础 | `Domain/Models.swift`、`Data/Database/schema.sql`、`StudyStore.swift`：定点分数、公历日期、复合作用域外键、唯一键、迁移、选择修复 |
 | M2 成绩管理 | 科目 CRUD、单条/批量成绩、逐行校验、事务提交、丢弃确认、用户/学期管理、按 scope 保存草稿 |
 | M3 首页与分析 | 五个独立系统导航栈、全量筛选摘要、50 条分页、按科目分数图/反向排名图、保峰谷抽稀、文字明细 |

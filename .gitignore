@@ -43,13 +43,13 @@ captures/
 
 # IntelliJ
 *.iml
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/gradle.xml
-.idea/assetWizardSettings.xml
-.idea/dictionaries
-.idea/libraries
-.idea/caches
+Android/.idea/workspace.xml
+Android/.idea/tasks.xml
+Android/.idea/gradle.xml
+Android/.idea/assetWizardSettings.xml
+Android/.idea/dictionaries
+Android/.idea/libraries
+Android/.idea/caches
 
 # Keystore files
 *.jks
@@ -73,12 +73,12 @@ google-services.json
 Thumbs.db
 
 # iOS generated outputs and credentials
-ios/.build/
-ios/.spm/
-ios/.tools/
-ios/DerivedData/
-ios/DerivedData-IPA/
-ios/StudyTrack.xcodeproj/
+iOS/.build/
+iOS/.spm/
+iOS/.tools/
+iOS/DerivedData/
+iOS/DerivedData-IPA/
+iOS/StudyTrack.xcodeproj/
 artifacts/
 *.xcarchive/
 *.xcresult/

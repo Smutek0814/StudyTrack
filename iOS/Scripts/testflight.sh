@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 : "${SIGNING_P12_BASE64:?}" "${SIGNING_P12_PASSWORD:?}" "${PROFILE_BASE64:?}" "${ASC_KEY_BASE64:?}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}"
 [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || exit 1
 mkdir -p artifacts
-locked_developer="$(python3 -c 'import json; print(json.load(open("ios/Toolchain.lock.json"))["developerDirectory"] or "")')"
+locked_developer="$(python3 -c 'import json; print(json.load(open("iOS/Toolchain.lock.json"))["developerDirectory"] or "")')"
 if [ -n "$locked_developer" ]; then export DEVELOPER_DIR="$locked_developer"; fi
 private_dir="$(mktemp -d)"
 keychain="$private_dir/signing.keychain-db"
@@ -46,10 +46,10 @@ options = {'method':'app-store-connect','teamID':os.environ['APPLE_TEAM_ID'],'si
            'provisioningProfiles':{os.environ['BUNDLE_ID']:os.environ['PROFILE_NAME']},'uploadSymbols':True}
 with open('artifacts/ExportOptions.plist','wb') as f: plistlib.dump(options,f)
 PY
-(cd ios && xcodegen generate)
-mkdir -p ios/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
-cp ios/Package.resolved ios/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
-xcodebuild archive -onlyUsePackageVersionsFromResolvedFile -project ios/StudyTrack.xcodeproj -scheme StudyTrack -configuration Release -destination 'generic/platform=iOS' -archivePath artifacts/StudyTrack.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER="$profile_name" OTHER_CODE_SIGN_FLAGS="--keychain $keychain" 2>&1 | tee artifacts/archive.log
+(cd iOS && xcodegen generate)
+mkdir -p iOS/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+cp iOS/Package.resolved iOS/StudyTrack.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+xcodebuild archive -onlyUsePackageVersionsFromResolvedFile -project iOS/StudyTrack.xcodeproj -scheme StudyTrack -configuration Release -destination 'generic/platform=iOS' -archivePath artifacts/StudyTrack.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER="$profile_name" OTHER_CODE_SIGN_FLAGS="--keychain $keychain" 2>&1 | tee artifacts/archive.log
 xcodebuild -exportArchive -archivePath artifacts/StudyTrack.xcarchive -exportPath "$private_dir/export" -exportOptionsPlist artifacts/ExportOptions.plist 2>&1 | tee artifacts/export.log
 ipa="$(find "$private_dir/export" -maxdepth 1 -name '*.ipa' -print -quit)"
 test -n "$ipa"

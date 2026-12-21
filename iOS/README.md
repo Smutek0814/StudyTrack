@@ -11,19 +11,19 @@
 需要正式 Xcode 26、可用的 iOS 26 模拟器 runtime、Python 3。根目录执行：
 
 ```sh
-bash ios/Scripts/install-xcodegen.sh
-export PATH="$PWD/ios/.tools/xcodegen/bin:$PATH"
-python3 ios/Scripts/probe-environment.py
-bash ios/Scripts/test-simulator.sh
-open ios/StudyTrack.xcodeproj
+bash iOS/Scripts/install-xcodegen.sh
+export PATH="$PWD/iOS/.tools/xcodegen/bin:$PATH"
+python3 iOS/Scripts/probe-environment.py
+bash iOS/Scripts/test-simulator.sh
+open iOS/StudyTrack.xcodeproj
 ```
 
-生成器安装脚本会显示实际二进制所在路径；若包内路径与上例不同，将 `find ios/.tools -type f -name xcodegen` 的结果所在目录加入 PATH。GitHub Actions 会自动设置 PATH。
+生成器安装脚本会显示实际二进制所在路径；若包内路径与上例不同，将 `find iOS/.tools -type f -name xcodegen` 的结果所在目录加入 PATH。GitHub Actions 会自动设置 PATH。
 
 单独运行核心：
 
 ```sh
-cd ios
+cd iOS
 swift test
 ```
 
@@ -33,7 +33,7 @@ Swift 6.1 / Ubuntu 的系统 SQLite 不提供 Apple 平台的 snapshot 链接符
 swift test -j 4 -Xswiftc -DGRDBCUSTOMSQLITE
 ```
 
-此标志只用于 Linux 验证，不加入 Apple 工程。Windows 可运行 `node ios/Scripts/check-contracts.mjs` 验证实际 SQL 约束，需要 Node 24。
+此标志只用于 Linux 验证，不加入 Apple 工程。Windows 可运行 `node iOS/Scripts/check-contracts.mjs` 验证实际 SQL 约束，需要 Node 24。
 
 ## 工具链与依赖
 
@@ -60,16 +60,16 @@ Swift 测试涵盖评分、日期、隔离、事务、分页摘要、导入冲�
 
 ```sh
 python3 -m pip install openpyxl jsonschema PyYAML
-python3 ios/Scripts/generate-fixtures.py
-STUDYTRACK_ARTIFACTS="$PWD/artifacts" swift test --package-path ios
-python3 ios/Scripts/validate-artifacts.py
+python3 iOS/Scripts/generate-fixtures.py
+STUDYTRACK_ARTIFACTS="$PWD/artifacts" swift test --package-path iOS
+python3 iOS/Scripts/validate-artifacts.py
 ```
 
 POI 互操作使用与 Android 相同的 Apache POI 5.2.3，需要 JDK 17+ 与 Maven：
 
 ```sh
-mvn -f ios/Scripts/interop/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=/tmp/studytrack-poi-classpath
-java -Dfile.encoding=UTF-8 --class-path "$(cat /tmp/studytrack-poi-classpath)" ios/Scripts/interop/POIInterop.java "$PWD"
+mvn -f iOS/Scripts/interop/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=/tmp/studytrack-poi-classpath
+java -Dfile.encoding=UTF-8 --class-path "$(cat /tmp/studytrack-poi-classpath)" iOS/Scripts/interop/POIInterop.java "$PWD"
 ```
 
 ## 自行签名的 IPA（当前交付路线）
@@ -78,7 +78,7 @@ java -Dfile.encoding=UTF-8 --class-path "$(cat /tmp/studytrack-poi-classpath)" i
 
 下载 artifact ZIP 并解压后，将里面的 IPA 导入你已有的自签工具，使用自己的证书重签并安装到 iOS 26+ iPhone。该文件尚未签名，不能直接安装；证书有效期、设备登记和重签结果由使用的签名方式决定。本次不会索取你的证书密码或私钥。
 
-macOS 本地生成：`bash ios/Scripts/build-unsigned-ipa.sh`。脚本检查生成物为真机平台及 arm64，并验证 IPA ZIP 结构，不会把模拟器 .app 改扩展名冒充真机包。
+macOS 本地生成：`bash iOS/Scripts/build-unsigned-ipa.sh`。脚本检查生成物为真机平台及 arm64，并验证 IPA ZIP 结构，不会把模拟器 .app 改扩展名冒充真机包。
 
 ## TestFlight（将来可选）
 

@@ -2,6 +2,15 @@
 
 原生 SwiftUI 成绩记录与分析应用，支持 iOS 26.0+ / iPhone。当前分支 **iOS** 用于 iOS 开发与交付；Android 应用请前往 [Android 默认分支](https://github.com/Akiro0814/StudyTrack/tree/Android)。
 
+## 工程入口
+
+| 平台 | 打开方式 | 开发分支 |
+| --- | --- | --- |
+| [Android](Android/) | 用 Android Studio 打开 Android 目录，Gradle 模块为 `:app` | Android |
+| [iOS](iOS/README.md) | 在 macOS 上用 XcodeGen 生成 Xcode 工程 | iOS |
+
+请完整克隆仓库。两端共用 [备份规范](shared-spec/backup-v1.schema.json)，Android 互通测试还会读取 [iOS 测试样例](iOS/StudyTrackTests/Fixtures/)。
+
 ## 功能
 
 - 无需注册的本机档案、头像和多用户隔离。
@@ -14,7 +23,7 @@
 
 ## 构建与安装
 
-工程在 `ios/`，配置源为 `ios/project.yml`。本地开发需要 macOS 和 Xcode；生成工程、运行核心/模拟器测试及签名说明见 [iOS 开发文档](ios/README.md)。
+工程在 `iOS/`，配置源为 `iOS/project.yml`。本地开发需要 macOS 和 Xcode；生成工程、运行核心/模拟器测试及签名说明见 [iOS 开发文档](iOS/README.md)。
 
 在 GitHub Actions 中选择 **iOS** 分支：
 

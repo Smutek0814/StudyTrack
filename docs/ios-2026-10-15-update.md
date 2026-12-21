@@ -36,8 +36,8 @@
 
 ## 验证记录
 
-- 本机 `node ios/Scripts/check-contracts.mjs`：通过。
-- 本机 `node ios/Scripts/check-school-contracts.mjs`：通过。包含元数据用户隔离、标准学期唯一、阶段/年级/上下学期约束和级联删除。
+- 本机 `node iOS/Scripts/check-contracts.mjs`：通过。
+- 本机 `node iOS/Scripts/check-school-contracts.mjs`：通过。包含元数据用户隔离、标准学期唯一、阶段/年级/上下学期约束和级联删除。
 - PowerShell `Test-Json` 独立 JSON Schema 校验：旧黄金备份数据与自定义 HEX 主题色设置通过；备份契约的主题色字段已扩展为预设或六位 HEX。
 - macOS 核心测试：31 项通过，包括旧库升级、归类继承链和 600 条同日曲线抽稀回归。截图检查另外发现同日数据被默认横轴范围压缩，已补显式域和同日次序刻度，并加入域宽断言。
 - 本机 Docker 因已有 secrets-engine socket 错误无法启动；未重置 Docker 或修改用户容器数据。Swift/Xcode 验证使用已有 GitHub macOS 通道。
