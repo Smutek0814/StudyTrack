@@ -1,6 +1,8 @@
-# 学迹 iOS
+# 学迹 iOS 构建与验证
 
 原生 SwiftUI 客户端，目标 iOS 26.0+ / iPhone。业务核心是独立 Swift Package，界面使用系统导航、表单、Swift Charts 与公开 Liquid Glass API。
+
+[返回项目首页](../README.md) · [安装与签名](#安装与签名) · [macOS 开发](#macos-开发)
 
 ## 当前验证状态
 
@@ -72,11 +74,11 @@ mvn -f iOS/Scripts/interop/pom.xml org.apache.maven.plugins:maven-dependency-plu
 java -Dfile.encoding=UTF-8 --class-path "$(cat /tmp/studytrack-poi-classpath)" iOS/Scripts/interop/POIInterop.java "$PWD"
 ```
 
-## 自行签名的 IPA（当前交付路线）
+## 安装与签名
 
-仓库现为 `Akiro0814/StudyTrack`，旧 `L1angK1NG/StudyTrack` 地址会重定向。本轮沿用无签名 IPA 自行重签的交付路线。`iOS Unsigned IPA` 在 push 或手动执行时编译 **iphoneos / arm64** Release，上传 `StudyTrack-unsigned.ipa` 和 SHA-256 到 Actions artifact，无需 Apple 签名 secrets。
+使用者可在 [GitHub 发布页](https://github.com/Smutek0814/StudyTrack/releases/latest)下载未签名 IPA。`iOS Unsigned IPA` 在 push 或手动执行时编译 **iphoneos / arm64** Release，上传 `StudyTrack-unsigned.ipa` 和 SHA-256 到 Actions artifact，无需 Apple 签名 secrets。
 
-下载 artifact ZIP 并解压后，将里面的 IPA 导入你已有的自签工具，使用自己的证书重签并安装到 iOS 26+ iPhone。该文件尚未签名，不能直接安装；证书有效期、设备登记和重签结果由使用的签名方式决定。本次不会索取你的证书密码或私钥。
+从发布页下载 `-unsigned.ipa` 附件，或下载 Actions artifact ZIP 后解压出 IPA。使用有效证书和描述文件重签，再安装到 iOS 26 或更新版本的 iPhone。证书有效期、设备登记、小组件和 iCloud 权限由实际签名决定。
 
 macOS 本地生成：`bash iOS/Scripts/build-unsigned-ipa.sh`。脚本检查生成物为真机平台及 arm64，并验证 IPA ZIP 结构，不会把模拟器 .app 改扩展名冒充真机包。
 
