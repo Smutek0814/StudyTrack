@@ -11,7 +11,7 @@ struct SubjectsView: View {
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading,spacing: 6) { Text("每一科，都有自己的轨迹。").font(.title2.bold()); Text("\(model.subjects.count) 个科目 · 轻点管理，左滑删除").font(.subheadline).foregroundStyle(.secondary) }.padding(.vertical,8)
+                SectionHeading(title: "科目列表", detail: "\(model.subjects.count) 个科目").padding(.vertical,8)
             }.listRowBackground(Color.clear).listRowSeparator(.hidden)
             if model.subjects.isEmpty {
                 EmptyStudyView(title: "先为学习留一个位置",message: "添加科目、设置满分，开始记录你的第一场考试。",symbol: "books.vertical",actionTitle: "添加科目") { editing = nil; editor = true }
@@ -21,11 +21,11 @@ struct SubjectsView: View {
                 Button { editing = subject; editor = true } label: {
                     HStack(spacing: 16) {
                         Image(systemName: subject.name.contains("数") ? "function" : subject.name.contains("英") ? "character.book.closed" : "book.closed").font(.title2).foregroundStyle(.tint)
-                            .frame(width: 52,height: 58).background(.tint.opacity(0.10),in: RoundedRectangle(cornerRadius: 16))
+                            .frame(width: 36,height: 40).background(.tint.opacity(0.10),in: RoundedRectangle(cornerRadius: 16))
                         VStack(alignment: .leading,spacing: 6) { Text(subject.name).font(.headline); Text("满分 \(Score.text(subject.fullScore)) · \(counts[subject.id] ?? 0) 条记录").font(.caption).foregroundStyle(.secondary) }
                         Spacer(); Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                    }.foregroundStyle(.primary).studySurface()
-                }.buttonStyle(.plain).listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 6,leading: 20,bottom: 6,trailing: 20))
+                    }.foregroundStyle(.primary).padding(.vertical,12).contentShape(Rectangle())
+                }.buttonStyle(.plain).listRowBackground(Color(uiColor: .secondarySystemGroupedBackground))
                     .swipeActions { Button("删除",role: .destructive) { deleting = subject; confirmDelete = true } }
             }
         }.listStyle(.plain).studyCanvas().navigationTitle("科目").navigationBarTitleDisplayMode(.inline)

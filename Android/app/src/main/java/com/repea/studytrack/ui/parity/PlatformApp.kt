@@ -48,7 +48,7 @@ import com.repea.studytrack.viewmodel.PlatformViewModel
                     val ready = state.loaded && vm.initialized
                     val onboarding = p.firstLaunch || state.users.isEmpty()
                     AnimatedContent(targetState = if (!ready) 0 else if (onboarding) 1 else 2,
-                        transitionSpec = { (fadeIn(tween(400)) + scaleIn(tween(650), initialScale = 0.92f)).togetherWith(fadeOut(tween(180))) }, label = "first-launch") { destination ->
+                        transitionSpec = { (fadeIn(tween(200))).togetherWith(fadeOut(tween(180))) }, label = "first-launch") { destination ->
                         when(destination) {
                             0 -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) { StudyBrand(); if (vm.error == null) CircularProgressIndicator() else TextButton(onClick = vm::initialize) { Text("重新打开") } } }
                             1 -> OnboardingFlow(state,vm)
@@ -86,8 +86,8 @@ import com.repea.studytrack.viewmodel.PlatformViewModel
     val names = listOf("首页","科目","成绩分析","设置")
     val title = when(route) { "stages" -> "学习阶段"; "semesters" -> "切换学期"; "profiles" -> "用户档案"; "profile" -> "个人资料"; "appearance" -> "个性化"; "data" -> "数据与备份"; "about" -> "关于学迹"; "widgets" -> "小组件"; "guide" -> "使用引导"; "records" -> "全部成绩"; else -> if(tab == 0) "学迹" else names[tab] }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface.copy(alpha=0.82f)).heightIn(min = 52.dp)) {
-            Text(title,Modifier.align(Alignment.Center).padding(horizontal = 76.dp,vertical = 15.dp),style = MaterialTheme.typography.titleSmall,fontWeight = FontWeight.SemiBold)
+        Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).heightIn(min = 56.dp)) {
+            Text(title,Modifier.align(Alignment.Center).padding(horizontal = 76.dp,vertical = 15.dp),style = MaterialTheme.typography.titleMedium,fontWeight = FontWeight.SemiBold)
             if(route.isNotEmpty()) IconButton(onClick = { back() },Modifier.align(Alignment.CenterStart).testTag("navigation.back")) { Icon(Icons.AutoMirrored.Rounded.ArrowBackIos,"返回",tint = MaterialTheme.colorScheme.primary) }
             if(route.isEmpty()) {
                 if(tab == 0) IconButton(onClick = { navigate("appearance") },Modifier.align(Alignment.CenterEnd)) { Icon(Icons.Rounded.Tune,"个性化",tint = MaterialTheme.colorScheme.primary) }
@@ -95,7 +95,7 @@ import com.repea.studytrack.viewmodel.PlatformViewModel
             }
         }
         Box(Modifier.weight(1f)) {
-            AnimatedContent(targetState = "$tab|$route",modifier = Modifier.padding(bottom = if(route.isEmpty()) navigationHeight else 0.dp),transitionSpec = { (fadeIn(tween(180)) + slideInHorizontally(tween(280)) { it/12 }).togetherWith(fadeOut(tween(140))) },label = "navigation") { destination ->
+            AnimatedContent(targetState = "$tab|$route",modifier = Modifier.padding(bottom = if(route.isEmpty()) navigationHeight else 0.dp),transitionSpec = { (fadeIn(tween(160))).togetherWith(fadeOut(tween(140))) },label = "navigation") { destination ->
                 val parts = destination.split('|'); val activeTab = parts[0].toInt(); val activeRoute = parts[1]
                 when(activeRoute) {
                     "semesters" -> SemesterScreen(state,vm)
@@ -116,20 +116,33 @@ import com.repea.studytrack.viewmodel.PlatformViewModel
                     }
                 }
             }
-            if(route.isEmpty()) Box(Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp).fillMaxWidth().onSizeChanged { navigationHeight = with(density) { it.height.toDp() } }.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                GlassCard(shape = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),contentPadding = 6.dp,elevation = 4.dp) {
-                    Row(Modifier.fillMaxWidth()) {
-                        names.forEachIndexed { index,label ->
-                            Column(Modifier.weight(1f).clip(CircleShape).background(if(index == tab) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
-                                .clickable { tab = index }.padding(vertical = 9.dp).testTag("tab.$index").semantics { selected = index == tab }, horizontalAlignment = Alignment.CenterHorizontally,verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                val color = if(index == tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                StudyTabGlyph(index,index == tab,color); Text(label,style = MaterialTheme.typography.labelSmall,color = color)
-                            }
-                        }
+            if (route.isEmpty()) {
+                NavigationBar(
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .onSizeChanged { navigationHeight = with(density) { it.height.toDp() } },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp
+                ) {
+                    names.forEachIndexed { index, label ->
+                        NavigationBarItem(
+                            selected = index == tab,
+                            onClick = { tab = index },
+                            modifier = Modifier.testTag("tab.$index"),
+                            icon = {
+                                val colors = MaterialTheme.colorScheme
+                                StudyTabGlyph(index, index == tab, colors.onSurface)
+                            },
+                            label = { Text(label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
                     }
                 }
             }
-            if(vm.deleted != null) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = if(route.isEmpty()) 102.dp else 16.dp).navigationBarsPadding().clip(CircleShape).background(MaterialTheme.colorScheme.surface).padding(horizontal = 20.dp),verticalAlignment = Alignment.CenterVertically) {
+            if(vm.deleted != null) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = if(route.isEmpty()) navigationHeight else 16.dp).then(if (route.isEmpty()) Modifier else Modifier.navigationBarsPadding()).clip(CircleShape).background(MaterialTheme.colorScheme.surface).padding(horizontal = 20.dp),verticalAlignment = Alignment.CenterVertically) {
                 Text("已删除成绩"); TextButton(onClick = vm::undo) { Text("撤销") }; IconButton(onClick = vm::dismissUndo) { Icon(Icons.Rounded.Close,"关闭") }
             }
         }

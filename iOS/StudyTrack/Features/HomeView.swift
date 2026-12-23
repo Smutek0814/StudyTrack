@@ -12,14 +12,14 @@ struct HomeView: View {
                 NavigationLink { ProfileAppearanceView() } label: { AvatarView(size: 64) }
                     .buttonStyle(.plain).accessibilityLabel("编辑头像与个人资料").accessibilityIdentifier("home.avatar")
                 VStack(alignment: .leading,spacing: 6) {
-                    if !typeSize.isAccessibilitySize { Text("今天，也向前一点。").font(.subheadline).foregroundStyle(.secondary) }
+                    if !typeSize.isAccessibilitySize { Text("学习概览").font(.subheadline).foregroundStyle(.secondary) }
                     Text(model.currentUser?.name ?? "同学").font(.largeTitle.bold()).lineLimit(2)
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }.padding(.vertical,8)
             VStack(alignment: .leading,spacing: 20) {
                 informationLayout {
-                    Label("学习进行时",systemImage: "sparkle").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Label("当前学期",systemImage: "calendar").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     if !typeSize.isAccessibilitySize { Spacer() }
                     NavigationLink { SemestersView() } label: {
                         HStack(spacing: 4) { Text(model.currentSemester?.name ?? "学期"); Image(systemName: "chevron.down").font(.caption2) }.font(.caption.weight(.medium))
@@ -46,16 +46,16 @@ struct HomeView: View {
                         }.foregroundStyle(.primary).contentShape(Rectangle())
                     }.buttonStyle(.plain)
                 } else {
-                    Text("你的进步，\n从第一次记录开始。").font(.system(.title,design: .rounded,weight: .bold)).fixedSize(horizontal: false,vertical: true)
-                    Text("留下分数，也留下努力的轨迹。").font(.subheadline).foregroundStyle(.secondary)
+                    Text("暂无成绩").font(.system(.title,design: .rounded,weight: .bold)).fixedSize(horizontal: false,vertical: true)
+                    Text("添加考试成绩后，可在这里查看最近一次记录。").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Button { recording = .single } label: {
                     Label("添加成绩",systemImage: "plus").font(.headline).frame(maxWidth: .infinity).padding(.vertical,6)
                 }.buttonStyle(StudyPrimaryButtonStyle()).controlSize(.large).buttonBorderShape(.capsule).accessibilityIdentifier("home.add")
                 Button { recording = .batch } label: {
-                    Label("一次考试，多科录入",systemImage: "square.stack.3d.up").font(.subheadline).frame(maxWidth: .infinity,minHeight: 36)
+                    Label("批量录入",systemImage: "square.stack.3d.up").font(.subheadline).frame(maxWidth: .infinity,minHeight: 44)
                 }
-            }.studySurface()
+            }.studySurface(emphasized: true)
             VStack(alignment: .leading,spacing: 16) {
                 SectionHeading(title: "本学期",detail: "\(model.subjects.count) 科 · \(model.home.total) 次记录")
                 ForEach(model.homeAnalysis.groups) { group in
@@ -67,9 +67,9 @@ struct HomeView: View {
                 }
             }
             VStack(alignment: .leading,spacing: 16) {
-                SectionHeading(title: "最近的足迹",detail: "轻点编辑 · 左滑删除")
+                SectionHeading(title: "最近成绩")
                 if model.home.rows.isEmpty {
-                    EmptyStudyView(title: "把努力留在这里",message: "每场考试都是一个新的起点。",symbol: "pencil.and.list.clipboard",actionTitle: "记录第一场考试") { recording = .single }
+                    Text("暂无成绩记录").font(.subheadline).foregroundStyle(.secondary).studySurface()
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(model.home.rows.enumerated()),id: \.element.id) { index,exam in

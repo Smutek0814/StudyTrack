@@ -41,10 +41,10 @@ fun StudyTrackTheme(
     val dark = displayMode == "dark" || (displayMode == "system" && isSystemInDarkTheme())
     val accent = runCatching { Color(android.graphics.Color.parseColor(accentHex)) }.getOrDefault(Purple40)
     val scheme = if (dark) darkColorScheme(primary = accent, onPrimary = if (accent.luminance() > 0.179f) Color.Black else Color.White,
-        background = Color(0xFF000000), surface = Color(0xFF1C1C1E), surfaceVariant = Color(0xFF2C2C2E),
-        onSurface = Color(0xFFF2F2F7), onSurfaceVariant = Color(0xFFAEAEB2), outline = Color(0xFF38383A))
+        background = Color(0xFF141821), surface = Color(0xFF202632), surfaceVariant = Color(0xFF2B3444),
+        onSurface = Color(0xFFF4F6FB), onSurfaceVariant = Color(0xFFBCC7D9), outline = Color(0xFF63718A))
     else LightColorScheme.copy(primary = accent, onPrimary = if (accent.luminance() > 0.179f) Color.Black else Color.White,
-        background = Color(0xFFF2F2F7), surface = Color.White, surfaceVariant = Color(0xFFECECF0), onSurface = Color(0xFF1C1C1E), onSurfaceVariant = Color(0xFF636366))
+        background = Color(0xFFF1F4FA), surface = Color.White, surfaceVariant = Color(0xFFE3E9F5), onSurface = Color(0xFF182338), onSurfaceVariant = Color(0xFF46546B))
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {

@@ -22,7 +22,6 @@ struct AppCanvas: View {
                     (scheme == .dark ? Color.black : Color.white).opacity(scheme == .dark ? 0.24 : 0.12)
                 } else {
                     LinearGradient(colors: [model.accent.opacity(scheme == .dark ? 0.18 : 0.09),.clear],startPoint: .topLeading,endPoint: .center)
-                    RadialGradient(colors: [Color.orange.opacity(0.06),.clear],center: .trailing,startRadius: 0,endRadius: 450)
                 }
             }
         }.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
@@ -33,8 +32,8 @@ struct StudyScroll<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading,spacing: 28) { content }
-                .frame(maxWidth: 720).padding(.horizontal,20).padding(.top,12).padding(.bottom,28)
+            LazyVStack(alignment: .leading,spacing: 22) { content }
+                .frame(maxWidth: 800).padding(.horizontal,16).padding(.top,18).padding(.bottom,28)
                 .frame(maxWidth: .infinity)
         }.background { AppCanvas() }.scrollDismissesKeyboard(.interactively)
             .scrollEdgeEffectStyle(.soft,for: .top)
@@ -49,23 +48,25 @@ struct StudySurface: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.studySurfaceScheme) private var surfaceScheme
+    var emphasized: Bool
     func body(content: Content) -> some View {
-        content.padding(20).frame(maxWidth: .infinity,alignment: .leading)
+        let shape = RoundedRectangle(cornerRadius: 16,style: .continuous)
+        content.padding(18).frame(maxWidth: .infinity,alignment: .leading)
             .background {
-                let shape = RoundedRectangle(cornerRadius: 26,style: .continuous)
-                if !solid && model.preferences.theme == "glass" {
+                if !solid && !emphasized && model.preferences.theme == "glass" {
                     shape.fill(Color(uiColor: .systemBackground).opacity(model.preferences.glassBacking))
                         .glassEffect((model.preferences.glassVariant == "clear" ? Glass.clear : Glass.regular).tint(model.accent.opacity(model.preferences.glassTint)),in: shape)
-                } else if !solid {
-                    shape.fill(.regularMaterial)
-                } else { shape.fill(Color(uiColor: .secondarySystemGroupedBackground)) }
+                } else {
+                    shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
+                        .overlay { shape.fill(model.accent.opacity(emphasized ? 0.09 : 0)) }
+                }
             }
-            .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(.primary.opacity(0.04),lineWidth: 1) }
+            .overlay { shape.strokeBorder(.primary.opacity(0.12),lineWidth: 1) }
             .environment(\.colorScheme,surfaceScheme)
     }
 }
 extension View {
-    func studySurface() -> some View { modifier(StudySurface()) }
+    func studySurface(emphasized: Bool = false) -> some View { modifier(StudySurface(emphasized: emphasized)) }
     func studyCanvas() -> some View { scrollContentBackground(.hidden).background { AppCanvas() }.scrollDismissesKeyboard(.interactively).scrollEdgeEffectStyle(.soft,for: .top) }
 }
 
@@ -110,7 +111,7 @@ struct EmptyStudyView: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: symbol).font(.system(size: 32,weight: .light)).foregroundStyle(.tint)
-                .frame(width: 72,height: 72).background(.tint.opacity(0.10),in: RoundedRectangle(cornerRadius: 24))
+                .frame(width: 72,height: 72).background(.tint.opacity(0.10),in: RoundedRectangle(cornerRadius: 14))
             Text(title).font(.title3.bold())
             Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button(actionTitle,action: action).buttonStyle(StudyPrimaryButtonStyle()).controlSize(.large)
@@ -132,7 +133,7 @@ struct SubjectFilter: View {
         Button { selection = id } label: {
             Text(name).font(.subheadline.weight(.medium)).padding(.horizontal,16).frame(minHeight: 44)
                 .background(selection == id ? model.accent : Color(uiColor: .secondarySystemGroupedBackground),in: Capsule())
-                .foregroundStyle(selection == id ? Color.white : Color.primary)
+                .foregroundStyle(selection == id ? StudyPrimaryButtonStyle.foreground(for: model.accent) : Color.primary)
         }.buttonStyle(.plain).accessibilityAddTraits(selection == id ? [.isSelected] : [])
     }
 }
@@ -144,7 +145,7 @@ struct SettingsRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(color)
-                .frame(width: 42,height: 42).background(color.opacity(0.12),in: RoundedRectangle(cornerRadius: 13))
+                .frame(width: 42,height: 42).background(color.opacity(0.12),in: RoundedRectangle(cornerRadius: 9))
             VStack(alignment: .leading,spacing: 4) {
                 Text(title).font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)

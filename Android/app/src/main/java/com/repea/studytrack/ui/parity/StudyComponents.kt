@@ -30,7 +30,9 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
+import com.repea.studytrack.repository.AppThemeStyle
 import com.repea.studytrack.ui.components.GlassCard
+import com.repea.studytrack.ui.theme.LocalAppThemeStyle
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -44,13 +46,27 @@ fun Modifier.studyBusyBlock(busy: Boolean): Modifier = pointerInput(busy) {
     if(busy) awaitPointerEventScope { while(true) { awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } } }
 }
 
-@Composable fun StudyPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+@Composable
+fun StudyPanel(
+    modifier: Modifier = Modifier,
+    emphasized: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
     val colors = LocalStudySurfaceColors.current ?: MaterialTheme.colorScheme
-    MaterialTheme(colorScheme=colors) { CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
-        GlassCard(modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), elevation = 2.dp, contentPadding = 20.dp) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+    val shape = RoundedCornerShape(16.dp)
+    MaterialTheme(colorScheme = colors) {
+        if (LocalAppThemeStyle.current == AppThemeStyle.LIQUID_GLASS && !emphasized) {
+            GlassCard(modifier.fillMaxWidth(), shape = shape, elevation = 0.dp, contentPadding = 18.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+            }
+        } else {
+            val fill = if (emphasized) lerp(colors.surface, colors.primary, 0.09f) else colors.surface
+            Surface(modifier.fillMaxWidth(), shape = shape, color = fill, contentColor = colors.onSurface,
+                border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.55f))) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+            }
         }
-    } }
+    }
 }
 @Composable private fun CanvasContent(content: @Composable () -> Unit) {
     val base = LocalStudySurfaceColors.current ?: MaterialTheme.colorScheme
@@ -62,19 +78,19 @@ fun Modifier.studyBusyBlock(busy: Boolean): Modifier = pointerInput(busy) {
     var viewportHeight by remember { mutableIntStateOf(0) }
     CanvasContent { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         CompositionLocalProvider(LocalStudyViewportHeight provides viewportHeight) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().imePadding().onSizeChanged { viewportHeight=it.height }.verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(28.dp), content = content)
+        Column(Modifier.widthIn(max = 800.dp).fillMaxWidth().imePadding().onSizeChanged { viewportHeight=it.height }.verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(22.dp), content = content)
         }
     } }
 }
 @Composable fun StudyHeading(title: String, detail: String? = null) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 @Composable fun StudyPrimary(title: String, onClick: () -> Unit, enabled: Boolean = true, tag: String = "") {
-    Button(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag), enabled = enabled, shape = CircleShape,
+    Button(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag), enabled = enabled, shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) { Text(title, style = MaterialTheme.typography.labelLarge) }
 }
 @Composable fun StudyField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
@@ -84,10 +100,17 @@ fun Modifier.studyBusyBlock(busy: Boolean): Modifier = pointerInput(busy) {
     val keyboardHeight=WindowInsets.ime.getBottom(LocalDensity.current)
     val viewportHeight=LocalStudyViewportHeight.current
     LaunchedEffect(focused,keyboardHeight,viewportHeight,value) { if(focused) { kotlinx.coroutines.delay(150); requester.bringIntoView() } }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        BasicTextField(value, onChange, Modifier.fillMaxWidth().bringIntoViewRequester(requester).onFocusChanged { focused=it.isFocused }.clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f)).padding(14.dp).heightIn(min = if (multiline) 80.dp else 24.dp).testTag(tag)
+    val shape = RoundedCornerShape(10.dp)
+    val colors = MaterialTheme.colorScheme
+    val border = when {
+        focused -> colors.primary
+        enabled -> colors.onSurfaceVariant
+        else -> colors.outline
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = colors.onSurface)
+        BasicTextField(value, onChange, Modifier.fillMaxWidth().bringIntoViewRequester(requester).onFocusChanged { focused=it.isFocused }.clip(shape)
+            .background(colors.surface).border(if (focused) 2.dp else 1.dp, border, shape).padding(14.dp).heightIn(min = if (multiline) 80.dp else 24.dp).testTag(tag)
             .semantics { contentDescription = label },
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface), singleLine = !multiline, enabled = enabled,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard), cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -98,7 +121,7 @@ fun Modifier.studyBusyBlock(busy: Boolean): Modifier = pointerInput(busy) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).padding(3.dp)) {
         labels.forEachIndexed { index, title ->
             val background by animateColorAsState(if (index == selected) MaterialTheme.colorScheme.surface else Color.Transparent, label = "segment")
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(background).selectable(index == selected, role = Role.Tab, onClick = { onSelect(index) }).heightIn(min = 38.dp).padding(horizontal = 4.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(background).selectable(index == selected, role = Role.Tab, onClick = { onSelect(index) }).heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                 Text(title, style = MaterialTheme.typography.bodySmall, fontWeight = if (index == selected) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -106,7 +129,7 @@ fun Modifier.studyBusyBlock(busy: Boolean): Modifier = pointerInput(busy) {
 }
 @Composable fun StudyRow(title: String, subtitle: String = "", icon: ImageVector? = null, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).heightIn(min = 52.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        icon?.let { Icon(it, null, Modifier.size(42.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(13.dp)).padding(11.dp), tint = MaterialTheme.colorScheme.primary) }
+        icon?.let { Icon(it, null, Modifier.size(36.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(8.dp)).padding(9.dp), tint = MaterialTheme.colorScheme.primary) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(title, style = MaterialTheme.typography.bodyLarge); if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         trailing()
         if (onClick != null) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

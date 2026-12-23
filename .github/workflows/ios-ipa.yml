@@ -2,7 +2,7 @@ name: iOS Unsigned IPA
 on:
   workflow_dispatch:
   push:
-    branches: [iOS]
+    branches: [iOS, ui-beta]
     paths: ['iOS/StudyTrack/**', 'iOS/StudyTrackWidgets/**', 'iOS/Config/**', 'iOS/project.yml', 'iOS/Package.*', 'iOS/Toolchain.lock.json', 'iOS/Scripts/build-unsigned-ipa.sh', '.github/workflows/ios-ipa.yml']
 permissions:
   contents: read

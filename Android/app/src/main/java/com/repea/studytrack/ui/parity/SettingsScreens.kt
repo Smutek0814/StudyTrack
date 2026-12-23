@@ -29,18 +29,19 @@ import kotlinx.coroutines.launch
 @Composable fun SettingsScreen(state: PlatformState,navigate: (String) -> Unit) {
     StudyPage {
         Column(Modifier.fillMaxWidth().padding(vertical = 20.dp),horizontalAlignment = Alignment.CenterHorizontally,verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            StudyBrand(80.dp); Text("学迹",style = MaterialTheme.typography.headlineLarge); Text("StudyTrack",color = MaterialTheme.colorScheme.onSurfaceVariant); Text("留住努力的轨迹。",style = MaterialTheme.typography.bodySmall,color = MaterialTheme.colorScheme.onSurfaceVariant)
+            StudyBrand(48.dp)
+            Text("学迹", style = MaterialTheme.typography.titleLarge)
         }
         StudyPanel { StudyRow(state.user?.name ?: "学习档案","编辑头像与称呼",onClick = { navigate("profile") },trailing = { StudyAvatar(state.user?.name.orEmpty(),state.user?.avatarUri,48.dp) }) }
         StudyPanel {
-            StudyHeading("我的学习空间")
+            StudyHeading("档案与学期")
             StudyRow("个性化","壁纸、颜色与内容质感",Icons.Rounded.Palette,{ navigate("appearance") })
             StudyRow("用户档案","切换、创建和管理学习者",Icons.Rounded.People,{ navigate("profiles") })
             StudyRow("学习阶段",state.semester?.schoolTerm?.stage?.label ?: "归类历史学期",Icons.Rounded.School,{ navigate("stages") })
             StudyRow("切换学期",state.semester?.name ?: "当前阶段的学期",Icons.Rounded.CalendarMonth,{ navigate("semesters") })
         }
         StudyPanel {
-            StudyHeading("安心记录")
+            StudyHeading("数据与应用")
             StudyRow("数据与备份","Excel 交换、完整备份与恢复",Icons.Rounded.Storage,{ navigate("data") })
             StudyRow("桌面小组件","添加、选择科目与刷新状态",Icons.Rounded.Widgets,{ navigate("widgets") })
             StudyRow("关于学迹","隐私、支持与开源许可",Icons.Rounded.Info,{ navigate("about") })

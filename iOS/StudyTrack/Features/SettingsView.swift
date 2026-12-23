@@ -6,12 +6,13 @@ struct SettingsView: View {
     @State private var guide = false
     var body: some View {
         StudyScroll {
-            VStack(spacing: 12) {
-                BrandMark(size: 80)
-                Text("学迹").font(.system(.largeTitle,design: .rounded,weight: .bold))
-                Text("StudyTrack").font(.subheadline.weight(.medium)).tracking(2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
-                Text("留住努力的轨迹。").font(.caption).foregroundStyle(.secondary)
-            }.frame(maxWidth: .infinity).padding(.vertical,20).accessibilityIdentifier("settings.brand")
+            HStack(spacing: 14) {
+                BrandMark(size: 42)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("学迹").font(.title2.bold())
+                    Text(AppVersion.text).font(.footnote).foregroundStyle(.secondary)
+                }
+            }.accessibilityIdentifier("settings.brand")
             NavigationLink { ProfileAppearanceView() } label: {
                 HStack(spacing: 16) {
                     AvatarView(size: 56)
@@ -20,7 +21,7 @@ struct SettingsView: View {
                 }.studySurface()
             }.buttonStyle(.plain)
             VStack(alignment: .leading,spacing: 4) {
-                SectionHeading(title: "我的学习空间").padding(.bottom,10)
+                SectionHeading(title: "档案与学期").padding(.bottom,10)
                 NavigationLink { PersonalizationView() } label: { SettingsRow(title: "个性化",subtitle: "壁纸、颜色与内容质感",symbol: "paintpalette.fill",color: .purple) }.accessibilityIdentifier("settings.appearance")
                 Divider().padding(.leading,56)
                 NavigationLink { ProfilesView() } label: { SettingsRow(title: "用户档案",subtitle: "切换、创建和管理学习者",symbol: "person.2.fill",color: .orange) }
@@ -30,7 +31,7 @@ struct SettingsView: View {
                 NavigationLink { SemestersView() } label: { SettingsRow(title: "切换学期",subtitle: model.currentSemester?.name ?? "当前阶段的学期",symbol: "calendar",color: .green) }.accessibilityIdentifier("settings.semesters")
             }.buttonStyle(.plain).studySurface()
             VStack(alignment: .leading,spacing: 4) {
-                SectionHeading(title: "安心记录").padding(.bottom,10)
+                SectionHeading(title: "数据与应用").padding(.bottom,10)
                 NavigationLink { DataTransferView() } label: { SettingsRow(title: "数据与备份",subtitle: "Excel 交换、完整备份与恢复",symbol: "externaldrive.fill",color: model.accent) }.accessibilityIdentifier("settings.data")
                 Divider().padding(.leading,56)
                 NavigationLink { WidgetHelpView() } label: { SettingsRow(title: "桌面与锁屏小组件",subtitle: "添加、选择科目与刷新状态",symbol: "rectangle.3.group",color: .teal) }.accessibilityIdentifier("settings.widgets")

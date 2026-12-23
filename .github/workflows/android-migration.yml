@@ -2,7 +2,7 @@ name: Android Verification
 on:
   workflow_dispatch:
   push:
-    branches: [Android]
+    branches: [Android, ui-beta]
     paths: ['Android/**', 'iOS/StudyTrackTests/Fixtures/**', 'shared-spec/**', '.github/workflows/android-migration.yml']
   pull_request:
     branches: [Android]

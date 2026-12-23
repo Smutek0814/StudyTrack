@@ -35,7 +35,7 @@ import kotlin.math.abs
         vm.analysisNavigation = null
     } }
     StudyPage {
-        StudyHeading("看见每一步变化。")
+        StudyHeading("分析范围")
         StudySegments(listOf("本学期","学习阶段汇总"),if(wholeStage) 1 else 0) { wholeStage = it == 1; selected = "" }
         Text(if(wholeStage) "${state.semester?.schoolTerm?.stage?.label ?: "请先归类当前学期"} · 全部已建学期" else state.semester?.name.orEmpty(),style = MaterialTheme.typography.bodySmall,color = MaterialTheme.colorScheme.onSurfaceVariant)
         StudyPicker("科目",if(selected.isEmpty()) "全部科目" else groups.firstOrNull { it.key == selected }?.let { "${it.subject.name} · ${formatScore(it.subject.fullScore)}分制" }.orEmpty(),listOf("全部科目")+groups.map { "${it.subject.name} · ${formatScore(it.subject.fullScore)}分制" },{ selected = if(it == 0) "" else groups[it-1].key })
@@ -59,7 +59,7 @@ import kotlin.math.abs
                     if(rows.size > count) TextButton(onClick = { count += 50 }) { Text("继续查看 50 条") }
                 }
             }
-            TextButton(onClick = { onRecord("batch") },Modifier.fillMaxWidth()) { Text("一次考试，多科录入") }
+            TextButton(onClick = { onRecord("batch") },Modifier.fillMaxWidth()) { Text("批量录入") }
         }
     }
 }

@@ -18,17 +18,17 @@ struct AnalysisView: View {
     var body: some View {
         StudyScroll {
             VStack(alignment: .leading,spacing: 10) {
-                Text("看见每一步变化。").font(.title2.bold())
+                SectionHeading(title: "分析范围")
                 Picker("分析范围",selection: $wholeStage) { Text("本学期").tag(false); Text("学习阶段汇总").tag(true) }.pickerStyle(.segmented)
                 Text(wholeStage ? (model.currentSemester?.schoolTerm?.stage.label ?? "请先归类当前学期") + " · 全部已建学期" : model.currentSemester?.name ?? "本学期").font(.caption).foregroundStyle(.secondary)
                 Picker("科目",selection: $groupID) {
                     Text("全部科目").tag("")
                     ForEach(data.groups) { Text($0.subject.name + " · " + Score.text($0.subject.fullScore) + "分制").tag($0.id) }
                 }.pickerStyle(.menu)
-            }
+            }.studySurface()
             if loading { ProgressView("正在整理成绩") }
             else if let failure { EmptyStudyView(title: "暂时无法读取",message: failure,symbol: "arrow.clockwise",actionTitle: "重试") { Task { await load() } } }
-            else if data.exams.isEmpty { EmptyStudyView(title: "你的曲线，等待起笔",message: "记录考试后，在这里回看成长。",symbol: "chart.xyaxis.line",actionTitle: "添加成绩") { recording = .single } }
+            else if data.exams.isEmpty { EmptyStudyView(title: "暂无可分析的成绩",message: "添加考试成绩后，可按学期或学习阶段查看趋势。",symbol: "chart.xyaxis.line",actionTitle: "添加成绩") { recording = .single } }
             else {
                 if groupID.isEmpty {
                     ForEach(Array(Set(groups.filter { !$0.exams.isEmpty }.map { $0.subject.fullScore })).sorted(),id: \.self) { full in

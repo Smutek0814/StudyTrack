@@ -33,14 +33,14 @@ import kotlin.math.roundToInt
     StudyPage {
         Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(16.dp),verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.clickable { onNavigate("profile") }.testTag("home.avatar")) { StudyAvatar(state.user?.name.orEmpty(),state.user?.avatarUri) }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("今天，也向前一点。",style = MaterialTheme.typography.bodyMedium,color = MaterialTheme.colorScheme.onSurfaceVariant); Text(state.user?.name ?: "同学",style = MaterialTheme.typography.headlineLarge) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text("学习概览",style = MaterialTheme.typography.bodyMedium,color = MaterialTheme.colorScheme.onSurfaceVariant); Text(state.user?.name ?: "同学",style = MaterialTheme.typography.headlineLarge) }
         }
-        StudyPanel {
-            StudyRow("学习进行时",state.semester?.name ?: "学期",onClick = { onNavigate("semesters") })
+        StudyPanel(emphasized = true) {
+            StudyRow("当前学期",state.semester?.name ?: "学期",onClick = { onNavigate("semesters") })
             val latest = state.records.firstOrNull()
             if(latest == null) {
-                Text("你的进步，\n从第一次记录开始。",style = MaterialTheme.typography.headlineMedium)
-                Text("留下分数，也留下努力的轨迹。",color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("暂无成绩",style = MaterialTheme.typography.headlineMedium)
+                Text("添加考试成绩后，可在这里查看最近一次记录。",color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else Row(Modifier.fillMaxWidth().clickable { onEdit(latest.exam) },verticalAlignment = Alignment.CenterVertically,horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("最近一次 · ${latest.subject.name}",color = MaterialTheme.colorScheme.onSurfaceVariant,style = MaterialTheme.typography.bodyMedium)
@@ -56,13 +56,13 @@ import kotlin.math.roundToInt
                     }
                 }
             }
-            StudyPrimary("＋ 添加成绩",{ onRecord("single") },enabled = !vm.busy,tag = "home.add")
-            TextButton(onClick = { onRecord("batch") },Modifier.fillMaxWidth()) { Text("一次考试，多科录入") }
+            StudyPrimary("添加成绩",{ onRecord("single") },enabled = !vm.busy,tag = "home.add")
+            TextButton(onClick = { onRecord("batch") },Modifier.fillMaxWidth()) { Text("批量录入") }
         }
         StudyHeading("本学期","${state.subjects.size} 科 · ${state.records.size} 次记录")
         for(group in state.analysis(false)) StudyPanel { StudyHeading(group.subject.name,"满分 ${formatScore(group.subject.fullScore)}"); StudySummary(group) }
-        StudyHeading("最近的足迹","轻点编辑 · 左滑删除")
-        if(state.records.isEmpty()) StudyEmpty("把努力留在这里","每场考试都是一个新的起点。","记录第一场考试") { onRecord("single") }
+        StudyHeading("最近成绩")
+        if(state.records.isEmpty()) Text("暂无成绩记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
         else StudyPanel {
             for(row in state.records.take(5)) ExamRow(row,onEdit = { onEdit(row.exam) },onDelete = { vm.delete(row.exam) })
             TextButton(onClick = { onNavigate("records") },Modifier.fillMaxWidth()) { Text("查看全部 ${state.records.size} 条成绩") }
