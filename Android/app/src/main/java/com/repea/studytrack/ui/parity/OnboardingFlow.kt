@@ -81,20 +81,49 @@ private val guidePages = listOf(
             var termIndex by rememberSaveable { mutableIntStateOf(0) }; var avatar by rememberSaveable { mutableStateOf<String?>(null) }
             val terms = SchoolTerm.catalog(SchoolStage.fromWire(stage) ?: SchoolStage.HIGH)
             val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> if(uri != null) vm.run { val saved = vm.repository.saveImage(uri,true); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { avatar = saved } } }
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = { profile = false }) { Text("返回") }; Spacer(Modifier.weight(1f)) }
-                StudyPage {
-                    StudyBrand(72.dp)
-                    Text("把努力，\n写成看得见的成长。",style = MaterialTheme.typography.headlineLarge)
-                    Text("欢迎来到学迹 StudyTrack\n为你珍藏每一次考试、每一步变化。",color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    StudyPanel {
-                        Row(Modifier.fillMaxWidth().clickable { picker.launch("image/*") },horizontalArrangement = Arrangement.spacedBy(16.dp),verticalAlignment = Alignment.CenterVertically) { StudyAvatar(name,avatar); Column { Text("设置头像"); Text("也可以稍后设置",style = MaterialTheme.typography.bodySmall,color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-                        StudyField("姓名或昵称",name,{ name = it },tag = "onboarding.name")
-                        StudyPicker("学习阶段",terms[termIndex].stage.label,SchoolStage.entries.map { it.label },{ stage = SchoolStage.entries[it].wire; termIndex = 0 })
-                        StudyPicker("学期",terms[termIndex].label,terms.map { it.label },{ termIndex = it })
-                        StudyPrimary("开启我的学迹",onClick = { vm.run { vm.repository.createProfile(name,terms[termIndex],true,avatar) } },enabled = name.isNotBlank() && !vm.busy,tag = "onboarding.start")
+            Column(
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(Modifier.widthIn(max = 800.dp).fillMaxWidth().padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { profile = false }) { Text("返回") }
+                    Text("创建学习档案", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                }
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    StudyPage {
+                        StudyPanel {
+                            Row(Modifier.fillMaxWidth().clickable { picker.launch("image/*") },
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                StudyAvatar(name,avatar)
+                                Column {
+                                    Text("设置头像")
+                                    Text("也可以稍后设置",style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            StudyField("姓名或昵称",name,{ name = it },tag = "onboarding.name")
+                            StudyPicker("学习阶段",terms[termIndex].stage.label,SchoolStage.entries.map { it.label },{
+                                stage = SchoolStage.entries[it].wire
+                                termIndex = 0
+                            })
+                            StudyPicker("学期",terms[termIndex].label,terms.map { it.label },{ termIndex = it })
+                        }
+                        Text("无需注册 · 本机保存 · 支持完整备份", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("无需注册 · 本机保存 · 支持完整备份",style = MaterialTheme.typography.bodySmall,color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // Scrolling the focused field into view must not move the save action away from a tap.
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp,vertical = 10.dp),
+                        contentAlignment = Alignment.Center) {
+                        Box(Modifier.widthIn(max = 768.dp)) {
+                            StudyPrimary("开启我的学迹", onClick = {
+                                vm.run { vm.repository.createProfile(name,terms[termIndex],true,avatar) }
+                            }, enabled = name.isNotBlank() && !vm.busy,tag = "onboarding.start")
+                        }
+                    }
                 }
             }
         }

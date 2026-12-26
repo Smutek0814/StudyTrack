@@ -45,7 +45,8 @@ class PlatformUITests {
     private fun onboard() {
         compose.onNodeWithTag("guide.skip").performClick(); waitTag("onboarding.name")
         compose.onNodeWithTag("onboarding.name").performTextInput("UI测试学生")
-        compose.onNodeWithTag("onboarding.start").performScrollTo().performClick(); waitTag("home.add")
+        compose.onNodeWithTag("onboarding.start").assertIsDisplayed().assertIsEnabled().performClick()
+        waitTag("home.add")
     }
     @Test fun completeGuideCoversEveryFunctionAndEntersProfileSetup() {
         val titles = listOf("从你的学习档案开始","给每次努力一个归属","一科，或整场考试","让记录随时可找","看见每一步变化","让旧记录也加入旅程","让记录安心留存","把学迹变成你的样子")
