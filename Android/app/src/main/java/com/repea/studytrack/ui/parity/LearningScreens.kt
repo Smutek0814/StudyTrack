@@ -57,7 +57,7 @@ import kotlin.math.roundToInt
                 }
             }
             StudyPrimary("添加成绩",{ onRecord("single") },enabled = !vm.busy,tag = "home.add")
-            TextButton(onClick = { onRecord("batch") },Modifier.fillMaxWidth()) { Text("批量录入") }
+            TextButton(onClick = { onRecord("batch") },Modifier.fillMaxWidth().testTag("home.batch"),enabled = !vm.busy) { Text("批量录入") }
         }
         StudyHeading("本学期","${state.subjects.size} 科 · ${state.records.size} 次记录")
         for(group in state.analysis(false)) StudyPanel { StudyHeading(group.subject.name,"满分 ${formatScore(group.subject.fullScore)}"); StudySummary(group) }

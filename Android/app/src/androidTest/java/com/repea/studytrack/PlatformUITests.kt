@@ -98,7 +98,7 @@ class PlatformUITests {
         onboard()
         runBlocking { val repo=testAccess().repository(); val s=repo.snapshot(); repo.saveSubject("数学","100",s.scope); repo.saveSubject("语文","100",s.scope) }
         compose.waitUntil(10000) { compose.onAllNodesWithText("2 科 · 0 次记录").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("一次考试，多科录入").performScrollTo().performClick(); waitTag("batch.score.0")
+        compose.onNodeWithTag("home.batch").performScrollTo().performClick(); waitTag("batch.score.0")
         compose.onNodeWithContentDescription("考试名称").performScrollTo().performTextInput("整场考试")
         compose.onNodeWithTag("batch.score.0").performScrollTo().performTextInput("82.5")
         compose.onNodeWithText("添加一行").performScrollTo().performClick()

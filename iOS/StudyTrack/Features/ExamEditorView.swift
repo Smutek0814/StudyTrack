@@ -44,15 +44,27 @@ struct ExamEditorView: View {
                     }
                     if availableSubjects.isEmpty { NavigationLink("先添加科目") { SubjectEditorView(scope: scope,subject: nil) } }
                     Picker("类型",selection: $draft.type) { ForEach(ExamType.allCases,id: \.self) { Text($0.label).tag($0) } }
-                    TextField("考试名称（留空使用类型名称）",text: $draft.name).focused($field,equals: "name").submitLabel(.next).onSubmit { field = "score" }
+                    LabeledContent("考试名称") {
+                        TextField("可选，默认使用考试类型",text: $draft.name)
+                            .multilineTextAlignment(.trailing)
+                            .focused($field,equals: "name").submitLabel(.next).onSubmit { field = "score" }
+                    }
                     DatePicker("日期",selection: $draft.date,displayedComponents: .date)
                 }
                 Section("成绩") {
-                    HStack(alignment: .firstTextBaseline) {
-                        TextField("分数",text: $draft.score).font(.system(.largeTitle,design: .rounded,weight: .bold)).keyboardType(.decimalPad).focused($field,equals: "score").accessibilityIdentifier("exam.score")
-                        Text("分").foregroundStyle(.secondary)
-                    }.padding(.vertical,12)
-                    if let subject = availableSubjects.first(where: { $0.id == draft.subjectID }) { Text("满分 \(Score.text(subject.fullScore))").font(.caption).foregroundStyle(.secondary) }
+                    VStack(alignment: .leading,spacing: 8) {
+                        Text("分数").font(.subheadline.weight(.medium))
+                        HStack(alignment: .firstTextBaseline) {
+                            TextField("分数",text: $draft.score)
+                                .font(.system(.largeTitle,design: .rounded,weight: .bold))
+                                .monospacedDigit().keyboardType(.decimalPad).focused($field,equals: "score")
+                                .accessibilityIdentifier("exam.score")
+                            Text("分").foregroundStyle(.secondary)
+                        }
+                        if let subject = availableSubjects.first(where: { $0.id == draft.subjectID }) {
+                            Text("满分 \(Score.text(subject.fullScore))").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }.padding(.vertical,8)
                 }
                 Section {
                     DisclosureGroup("补充排名（可选）",isExpanded: $showingRanks) {

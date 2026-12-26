@@ -32,8 +32,16 @@ private fun input(form: JSONObject,scope: PlatformScope,subjects: List<Subject>,
         classRank = RecordValidation.rank(form.optString("class")),gradeRank = RecordValidation.rank(form.optString("grade")),districtRank = RecordValidation.rank(form.optString("district")),reflection = reflection.takeIf { it.isNotBlank() },imageUri = existing?.imageUri,userId = scope.user,semesterId = subject.semesterId,dateOnly = form.getString("date"))
 }
 @Composable private fun EditorHeader(title: String,busy: Boolean,onClose: () -> Unit,onSave: () -> Unit,save: String = "保存") {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp),verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClose,enabled = !busy) { Text("取消") }; Spacer(Modifier.weight(1f)); Text(title,style = MaterialTheme.typography.titleSmall); Spacer(Modifier.weight(1f)); TextButton(onSave,enabled = !busy) { Text(save) }
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClose, enabled = !busy) { Text("取消") }
+            Text(title, Modifier.weight(1f).padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Button(onSave, enabled = !busy, shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)) {
+                Text(save)
+            }
+        }
+        HorizontalDivider()
     }
 }
 @Composable fun SubjectEditor(state: PlatformState,vm: PlatformViewModel,existing: Subject?,onClose: () -> Unit,onSaved: () -> Unit) {
@@ -72,7 +80,7 @@ private fun input(form: JSONObject,scope: PlatformScope,subjects: List<Subject>,
                 StudyField("考试名称",form.getString("name"),{ update("name",it) },placeholder = "留空使用类型名称",enabled = !vm.busy)
                 StudyDateField(form.getString("date")) { update("date",it) }
             }
-            StudyPanel {
+            StudyPanel(emphasized = true) {
                 StudyHeading("成绩",subjects.firstOrNull { it.id == form.optInt("subject") }?.let { "满分 ${formatScore(it.fullScore)}" })
                 StudyField("分数",form.getString("score"),{ update("score",it) },keyboard = KeyboardType.Decimal,tag = "exam.score",enabled = !vm.busy)
             }
@@ -119,7 +127,7 @@ private fun input(form: JSONObject,scope: PlatformScope,subjects: List<Subject>,
             StudyPanel { StudyHeading("同一次考试"); StudyField("考试名称",form.getString("name"),{ update("name",it) },enabled = !vm.busy); StudyPicker("类型",form.getString("type"),examTypes,{ update("type",examTypes[it]) }); StudyDateField(form.getString("date")) { update("date",it) } }
             for(index in 0 until rows.length()) {
                 val row = rows.getJSONObject(index)
-                StudyPanel {
+                StudyPanel(emphasized = true) {
                     StudyHeading("第 ${index+1} 科")
                     StudyPicker("科目",subjects.firstOrNull { it.id == row.optInt("subject") }?.name ?: "请选择",subjects.map { it.name },{ rowUpdate(index,"subject",subjects[it].id) })
                     StudyField("分数",row.optString("score"),{ rowUpdate(index,"score",it) },keyboard = KeyboardType.Decimal,tag = "batch.score.$index",enabled = !vm.busy)

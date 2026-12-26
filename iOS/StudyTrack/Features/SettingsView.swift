@@ -10,7 +10,7 @@ struct SettingsView: View {
                 BrandMark(size: 42)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("学迹").font(.title2.bold())
-                    Text(AppVersion.text).font(.footnote).foregroundStyle(.secondary)
+                    Text("StudyTrack").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                 }
             }.accessibilityIdentifier("settings.brand")
             NavigationLink { ProfileAppearanceView() } label: {

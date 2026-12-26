@@ -32,7 +32,7 @@ struct StudyScroll<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading,spacing: 22) { content }
+            VStack(alignment: .leading,spacing: 22) { content }
                 .frame(maxWidth: 800).padding(.horizontal,16).padding(.top,18).padding(.bottom,28)
                 .frame(maxWidth: .infinity)
         }.background { AppCanvas() }.scrollDismissesKeyboard(.interactively)
@@ -67,7 +67,13 @@ struct StudySurface: ViewModifier {
 }
 extension View {
     func studySurface(emphasized: Bool = false) -> some View { modifier(StudySurface(emphasized: emphasized)) }
-    func studyCanvas() -> some View { scrollContentBackground(.hidden).background { AppCanvas() }.scrollDismissesKeyboard(.interactively).scrollEdgeEffectStyle(.soft,for: .top) }
+    func studyCanvas() -> some View {
+        scrollContentBackground(.hidden)
+            .listSectionSpacing(18)
+            .background { AppCanvas() }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollEdgeEffectStyle(.soft,for: .top)
+    }
 }
 
 struct BrandMark: View {

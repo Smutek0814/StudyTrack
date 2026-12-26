@@ -21,14 +21,21 @@ struct BatchEditorView: View {
         NavigationStack {
             Form {
                 Section("同一次考试") {
-                    TextField("考试名称",text: $draft.name)
+                    LabeledContent("考试名称") { TextField("考试名称",text: $draft.name).multilineTextAlignment(.trailing) }
                     Picker("类型",selection: $draft.type) { ForEach(ExamType.allCases,id: \.self) { Text($0.label).tag($0) } }
                     DatePicker("日期",selection: $draft.date,displayedComponents: .date)
                 }
                 ForEach($draft.rows) { $row in
                     Section {
                         Picker("科目",selection: $row.draft.subjectID) { Text("请选择").tag(""); ForEach(model.subjects) { Text($0.name).tag($0.id) } }
-                        TextField("分数",text: $row.draft.score).font(.system(.title,design: .rounded,weight: .semibold)).keyboardType(.decimalPad).focused($focus,equals: row.id.uuidString+".score")
+                        VStack(alignment: .leading,spacing: 6) {
+                            Text("分数").font(.subheadline.weight(.medium))
+                            TextField("分数",text: $row.draft.score).font(.system(.title,design: .rounded,weight: .semibold))
+                                .monospacedDigit().keyboardType(.decimalPad).focused($focus,equals: row.id.uuidString+".score")
+                            if let subject = model.subjects.first(where: { $0.id == row.draft.subjectID }) {
+                                Text("满分 \(Score.text(subject.fullScore))").font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
                         DisclosureGroup("补充排名（可选）") {
                             TextField("班排（可选）",text: $row.draft.classRank).keyboardType(.numberPad).focused($focus,equals: row.id.uuidString+".class")
                             TextField("年排（可选）",text: $row.draft.gradeRank).keyboardType(.numberPad).focused($focus,equals: row.id.uuidString+".grade")
@@ -43,7 +50,7 @@ struct BatchEditorView: View {
             }.studyCanvas().navigationTitle("批量录入").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { if draft != original { discard = true } else { dismiss() } } }
-                    ToolbarItem(placement: .confirmationAction) { Button("保存全部") { Task { await save() } } }
+                    ToolbarItem(placement: .confirmationAction) { Button("保存全部") { Task { await save() } }.disabled(!loaded || model.busy) }
                     ToolbarItemGroup(placement: .keyboard) {
                         Button("下一行") { if let focus, let i = draft.rows.firstIndex(where: { focus.hasPrefix($0.id.uuidString) }), i+1 < draft.rows.count { self.focus = draft.rows[i+1].id.uuidString+".score" } }
                         Spacer(); Button("完成") { focus = nil }
