@@ -75,7 +75,9 @@ import kotlin.math.abs
     var cursor by rememberSaveable(points) { mutableIntStateOf(ordered.lastIndex) }
     val index = cursor.coerceIn(0, ordered.lastIndex)
     val highlighted = ordered[index]
-    val accent = MaterialTheme.colorScheme.primary; val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    val scheme = MaterialTheme.colorScheme
+    val accent = lerp(scheme.primary, scheme.onSurface, 0.32f)
+    val secondary = scheme.onSurfaceVariant
     val colors = groups.indices.map { if(groups.size == 1) accent else Color.hsv(((0.61 + it*0.61803398875)%1*360).toFloat(),0.7f,0.8f) }
     val lowX = points.minOf { it.x }; val highX = points.maxOf { it.x }; val spanX = (highX-lowX).coerceAtLeast(1.0)
     val maxY = if(metric == 0) groups.first().subject.fullScore else (points.maxOf { it.value }*1.1).coerceAtLeast(2.0)
@@ -107,13 +109,14 @@ import kotlin.math.abs
         highlighted.let { val p = position(it); drawLine(secondary.copy(alpha = 0.35f),Offset(p.x,pad),Offset(p.x,pad+height),1.dp.toPx()); drawCircle(colors[it.group],5.dp.toPx(),p) }
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) { Text(if(groups.size == 1) "第 1 次" else points.minBy { it.x }.row.exam.calendarDate(),style = MaterialTheme.typography.labelSmall,color = secondary); Text(if(groups.size == 1) "第 ${groups.first().records.size} 次" else points.maxBy { it.x }.row.exam.calendarDate(),style = MaterialTheme.typography.labelSmall,color = secondary) }
+    val stepColors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurface)
     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = { cursor = index - 1 }, enabled = index > 0) { Text("上一条") }
+        TextButton(onClick = { cursor = index - 1 }, enabled = index > 0, colors = stepColors) { Text("上一条") }
         Text("${index + 1} / ${ordered.size}", style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        TextButton(onClick = { cursor = index + 1 }, enabled = index < ordered.lastIndex) { Text("下一条") }
+        TextButton(onClick = { cursor = index + 1 }, enabled = index < ordered.lastIndex, colors = stepColors) { Text("下一条") }
     }
     for ((groupIndex, group) in groups.withIndex()) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

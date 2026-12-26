@@ -86,6 +86,7 @@ fun LiquidBackground(
     backdrop: LayerBackdrop? = null,
     themeStyle: AppThemeStyle = AppThemeStyle.PURE_WHITE,
     customWallpaperUri: String? = null,
+    wallpaperNeedsLightText: Boolean? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
@@ -111,11 +112,12 @@ fun LiquidBackground(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.24f))
-                    )
+                    val shade = when (wallpaperNeedsLightText) {
+                        true -> Color.Black.copy(alpha = 0.62f)
+                        false -> Color.White.copy(alpha = 0.58f)
+                        null -> MaterialTheme.colorScheme.background.copy(alpha = 0.62f)
+                    }
+                    Box(Modifier.fillMaxSize().background(shade))
                 }
                 Box(
                     modifier = Modifier

@@ -71,7 +71,11 @@ fun StudyPanel(
 @Composable private fun CanvasContent(content: @Composable () -> Unit) {
     val base = LocalStudySurfaceColors.current ?: MaterialTheme.colorScheme
     val light = LocalCanvasLightText.current
-    val colors = if(light == null) base else base.copy(onSurface=if(light) Color.White else Color(0xFF1C1C1E),onSurfaceVariant=if(light) Color(0xFFDDDDDF) else Color(0xFF48484A))
+    val colors = when (light) {
+        true -> base.copy(onSurface = Color.White, onSurfaceVariant = Color(0xFFF1F3F6))
+        false -> base.copy(onSurface = Color(0xFF141821), onSurfaceVariant = Color(0xFF292D37))
+        null -> base
+    }
     MaterialTheme(colorScheme=colors) { CompositionLocalProvider(LocalContentColor provides colors.onSurface) { content() } }
 }
 @Composable fun StudyPage(content: @Composable ColumnScope.() -> Unit) {

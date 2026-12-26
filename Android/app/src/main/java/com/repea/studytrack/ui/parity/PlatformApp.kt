@@ -44,7 +44,7 @@ import com.repea.studytrack.viewmodel.PlatformViewModel
         ProvideLiquidGlass(backdrop, LiquidGlassParams(p.glassBlurRadiusDp,p.glassRefractionHeightDp,p.glassRefractionAmountDp,p.glassTintAlpha,p.glassBorderAlpha,p.glassVibrancyEnabled,p.glassChromaticAberration,p.glassBacking,p.glassVariant == "clear")) {
             CompositionLocalProvider(LocalStudySurfaceColors provides surfaceColors,LocalCanvasLightText provides canvasLight) {
             Surface(modifier = Modifier.studyBusyBlock(vm.busy), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
-                LiquidBackground(backdrop = backdrop, themeStyle = AppThemeStyle.LIQUID_GLASS, customWallpaperUri = p.customWallpaperUri) {
+                LiquidBackground(backdrop = backdrop, themeStyle = AppThemeStyle.LIQUID_GLASS, customWallpaperUri = p.customWallpaperUri, wallpaperNeedsLightText = canvasLight) {
                     val ready = state.loaded && vm.initialized
                     val onboarding = p.firstLaunch || state.users.isEmpty()
                     AnimatedContent(targetState = if (!ready) 0 else if (onboarding) 1 else 2,
