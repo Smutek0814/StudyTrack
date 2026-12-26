@@ -74,6 +74,24 @@ struct AnalysisView: View {
     }
 }
 
+private struct TrendSelectionControls: View {
+    let index: Int
+    let count: Int
+    let select: (Int) -> Void
+    var body: some View {
+        HStack(spacing: 8) {
+            Button("上一条") { select(index-1) }
+                .frame(minWidth: 44,minHeight: 44).disabled(index == 0)
+            Spacer(minLength: 4)
+            Text("\(index+1) / \(count)").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                .accessibilityLabel("第 \(index+1) 条，共 \(count) 条")
+            Spacer(minLength: 4)
+            Button("下一条") { select(index+1) }
+                .frame(minWidth: 44,minHeight: 44).disabled(index + 1 >= count)
+        }.buttonStyle(.bordered)
+    }
+}
+
 struct MultiSubjectChart: View {
     let groups: [AnalysisGroup]
     let fullScore: Int64
@@ -86,6 +104,8 @@ struct MultiSubjectChart: View {
     }
     var body: some View {
         let timeline = MultiSubjectTimeline(groups: groups)
+        let ordered = timeline.all.sorted { $0.x < $1.x }
+        let selection = selected ?? ordered.last?.x ?? 0
         VStack(alignment: .leading,spacing: 16) {
             SectionHeading(title: "\(Score.text(fullScore)) 分制",detail: "\(groups.filter { !$0.exams.isEmpty }.count) 科")
             Chart {
@@ -106,8 +126,13 @@ struct MultiSubjectChart: View {
                 .chartXSelection(value: $selected)
                 .chartPlotStyle { plot in plot.mask(alignment: .leading) { GeometryReader { proxy in Rectangle().frame(width: proxy.size.width * reveal) } } }
                 .frame(height: 230).accessibilityIdentifier("analysis.chart")
-            if let selected,let point = timeline.all.min(by: { abs($0.x-selected) < abs($1.x-selected) }),let group = groups.first(where: { $0.id == point.groupID }) {
-                Text("\(group.subject.name) · \(point.exam.date.description) · \(point.exam.name) · \(Score.text(point.exam.score))分").font(.caption)
+            if let index = ordered.indices.min(by: { abs(ordered[$0].x-selection) < abs(ordered[$1].x-selection) }) {
+                let point = ordered[index]
+                if let group = groups.first(where: { $0.id == point.groupID }) {
+                    Text("\(group.subject.name) · \(point.exam.date.description) · \(point.exam.name) · \(Score.text(point.exam.score)) 分")
+                        .font(.subheadline).monospacedDigit()
+                }
+                TrendSelectionControls(index: index,count: ordered.count) { selected = ordered[$0].x }
             }
             ViewThatFits { HStack { legend }; VStack(alignment: .leading) { legend } }
             Text(timeline.axisCaption).font(.caption).foregroundStyle(.secondary)
@@ -151,6 +176,10 @@ struct ExamTrendCard: View {
                     Text("\(point.exam.name.isEmpty ? point.exam.type.label : point.exam.name) · \(point.exam.date.description)").font(.subheadline).foregroundStyle(.secondary)
                 }.accessibilityIdentifier("analysis.selection")
                 trendChart
+                let records = allPoints
+                if let index = records.firstIndex(where: { $0.position == point.position }) {
+                    TrendSelectionControls(index: index,count: records.count) { selectedPosition = Double(records[$0].position) }
+                }
                 Label(metric == 0 ? "横轴按考试先后排列 · 轻按或拖动查看" : "排名越小越好 · 缺失的排名不补零",systemImage: "hand.draw").font(.caption).foregroundStyle(.secondary)
             } else {
                 ContentUnavailableView("还没有这类排名",systemImage: "list.number",description: Text("编辑成绩时可以补充排名。"))

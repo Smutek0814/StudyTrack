@@ -8,14 +8,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
@@ -23,7 +21,6 @@ import com.repea.studytrack.domain.*
 import com.repea.studytrack.repository.PlatformState
 import com.repea.studytrack.viewmodel.PlatformViewModel
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 private data class GuidePage(val title: String,val detail: String,val hint: String,val icon: androidx.compose.ui.graphics.vector.ImageVector)
 private val guidePages = listOf(
@@ -44,19 +41,27 @@ private val guidePages = listOf(
             Text("欢迎来到学迹",Modifier.weight(1f),style = MaterialTheme.typography.titleSmall)
             TextButton(onClick = onFinish,Modifier.testTag("guide.skip")) { Text("跳过") }
         }
+        LinearProgressIndicator(
+            progress = { (pager.currentPage + 1f) / guidePages.size },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                .semantics { contentDescription = "引导进度" },
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
         HorizontalPager(pager,Modifier.weight(1f)) { index ->
             val page = guidePages[index]
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
-                .graphicsLayer { val offset = (pager.currentPage - index + pager.currentPageOffsetFraction).coerceIn(-1f,1f); rotationY = offset * 5; alpha = 1 - abs(offset) * 0.25f },verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) { StudyBrand(48.dp); Spacer(Modifier.weight(1f)); Text("${index+1} / ${guidePages.size}",style = MaterialTheme.typography.bodySmall,color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                Icon(page.icon,null,Modifier.align(Alignment.CenterHorizontally).padding(vertical = 24.dp).size(72.dp),tint = MaterialTheme.colorScheme.primary)
-                Text(page.title,style = MaterialTheme.typography.headlineLarge,modifier = Modifier.semantics { heading() })
-                Text(page.detail,style = MaterialTheme.typography.titleLarge,color = MaterialTheme.colorScheme.onSurfaceVariant)
-                StudyPanel { Text(page.hint,style = MaterialTheme.typography.bodyMedium) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Column(
+                    Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    Icon(page.icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(page.title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+                    Text(page.detail, style = MaterialTheme.typography.bodyLarge)
+                    HorizontalDivider()
+                    Text(page.hint,style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-        }
-        Row(Modifier.align(Alignment.CenterHorizontally),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(guidePages.size) { index -> Box(Modifier.size(if(index == pager.currentPage) 24.dp else 8.dp,6.dp).background(if(index == pager.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),CircleShape)) }
         }
         Column(Modifier.padding(horizontal = 24.dp,vertical = 12.dp),verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {

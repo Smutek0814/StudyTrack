@@ -31,31 +31,30 @@ struct SoftwareGuide: View {
     ]
     var body: some View {
         VStack(spacing: 12) {
+            ProgressView(value: Double(page+1),total: Double(pages.count))
+                .tint(model.accent)
+                .padding(.horizontal,24)
+                .accessibilityLabel("使用引导")
+                .accessibilityValue("第 \(page+1) 页，共 \(pages.count) 页")
             TabView(selection: $page) {
                 ForEach(pages.indices,id: \.self) { index in
                     ScrollView {
-                        VStack(alignment: .leading,spacing: 28) {
-                            HStack { BrandMark(size: 48); Spacer(); Text("\(index+1) / \(pages.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
-                            Image(systemName: pages[index].symbol).font(.system(size: 64,weight: .light))
-                                .foregroundStyle(model.accent.gradient).frame(maxWidth: .infinity).padding(.vertical,30)
-                                .accessibilityHidden(true)
-                                .scaleEffect(reduceMotion || index == page ? 1 : 0.9)
-                                .animation(reduceMotion ? nil : .spring(response: 0.5,dampingFraction: 0.85),value: page)
-                            Text(pages[index].title).font(.largeTitle.bold()).fixedSize(horizontal: false,vertical: true)
-                            Text(pages[index].detail).font(.title3).foregroundStyle(.secondary).fixedSize(horizontal: false,vertical: true)
-                            Label(pages[index].hint,systemImage: "lightbulb").font(.subheadline).fixedSize(horizontal: false,vertical: true).studySurface()
+                        VStack(alignment: .leading,spacing: 18) {
+                            Image(systemName: pages[index].symbol)
+                                .font(.system(.largeTitle,weight: .medium))
+                                .foregroundStyle(model.accent).accessibilityHidden(true)
+                            Text(pages[index].title).font(.title.bold())
+                                .fixedSize(horizontal: false,vertical: true).accessibilityAddTraits(.isHeader)
+                            Text(pages[index].detail).font(.body).fixedSize(horizontal: false,vertical: true)
+                            Divider()
+                            Text(pages[index].hint).font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false,vertical: true)
                         }.frame(maxWidth: 600).padding(24).frame(maxWidth: .infinity)
                     }.scrollEdgeEffectStyle(.soft,for: .top).tag(index)
                 }
             }.tabViewStyle(.page(indexDisplayMode: .never))
-            HStack(spacing: 8) {
-                ForEach(pages.indices,id: \.self) { index in
-                    Capsule().fill(index == page ? model.accent : Color.secondary.opacity(0.25)).frame(width: index == page ? 24 : 8,height: 6)
-                }
-            }.accessibilityLabel("引导，第 \(page+1) 页，共 \(pages.count) 页")
-                .animation(reduceMotion ? nil : .spring(response: 0.4,dampingFraction: 0.85),value: page)
             HStack {
-                Button("上一步") { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { page = max(0,page-1) } }.disabled(page == 0)
+                Button("上一步") { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { page = max(0,page-1) } }.disabled(page == 0).frame(minHeight: 44)
                 Spacer()
                 Text("\(page+1) / \(pages.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }.padding(.horizontal,24)

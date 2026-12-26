@@ -88,7 +88,14 @@ class PlatformUITests {
         compose.waitUntil(10000) { compose.onAllNodesWithText("8 次记录",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle(); image("04-home-glass")
         compose.onNodeWithTag("tab.1").performClick(); compose.onNodeWithText("给努力，一个归属。").assertIsDisplayed(); image("05-subjects")
-        compose.onNodeWithTag("tab.2").performClick(); waitTag("analysis.chart"); image("06-analysis-multiple-exams")
+        compose.onNodeWithTag("tab.2").performClick()
+        waitTag("analysis.chart")
+        compose.onNodeWithText("下一条").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("上一条").performClick()
+        compose.onNodeWithText("7 / 8").assertExists()
+        compose.onNodeWithText("下一条").performClick()
+        compose.onNodeWithText("8 / 8").assertExists()
+        image("06-analysis-multiple-exams")
         compose.onNodeWithTag("tab.3").performClick(); compose.onNodeWithText("数据与备份").performScrollTo().performClick(); compose.onNodeWithText("完整备份",substring=false).performScrollTo().assertIsDisplayed(); image("07-data")
         compose.onNodeWithTag("navigation.back").performClick(); compose.onNodeWithText("学习阶段",substring=false).performScrollTo().performClick(); compose.onNodeWithTag("stage.university").performClick(); compose.onNodeWithText("开启大学阶段").performClick()
         compose.waitUntil(10000) { runBlocking { testAccess().repository().snapshot().semester?.schoolTerm?.stage == SchoolStage.UNIVERSITY } }

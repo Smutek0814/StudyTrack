@@ -1,7 +1,5 @@
 package com.repea.studytrack.ui.parity
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -67,22 +65,28 @@ import kotlin.math.abs
 @Composable fun TrendChart(groups: List<SubjectHistory>, metric: Int) {
     val points = remember(groups,metric) { TrendSeries.points(groups,metric) }
     val plotted = remember(points) { points.groupBy { it.group }.values.flatMap { TrendSeries.sample(it) } }
-    var highlighted by remember(points) { mutableStateOf<TrendPoint?>(points.maxByOrNull { it.x }) }
-    val reveal = remember { Animatable(0f) }
-    LaunchedEffect(points) { reveal.snapTo(0f); reveal.animateTo(1f,tween(650)) }
-    if(points.isEmpty()) { Text("暂无此项排名，补充排名后即可查看趋势。",style = MaterialTheme.typography.bodyMedium,color = MaterialTheme.colorScheme.onSurfaceVariant); return }
+    if (points.isEmpty()) {
+        Text("暂无此项排名，补充排名后即可查看趋势。", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    // Navigate the source records even when the displayed line has been sampled.
+    val ordered = remember(points) { points.sortedBy { it.x } }
+    var cursor by rememberSaveable(points) { mutableIntStateOf(ordered.lastIndex) }
+    val index = cursor.coerceIn(0, ordered.lastIndex)
+    val highlighted = ordered[index]
     val accent = MaterialTheme.colorScheme.primary; val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     val colors = groups.indices.map { if(groups.size == 1) accent else Color.hsv(((0.61 + it*0.61803398875)%1*360).toFloat(),0.7f,0.8f) }
     val lowX = points.minOf { it.x }; val highX = points.maxOf { it.x }; val spanX = (highX-lowX).coerceAtLeast(1.0)
     val maxY = if(metric == 0) groups.first().subject.fullScore else (points.maxOf { it.value }*1.1).coerceAtLeast(2.0)
-    highlighted?.let { point ->
-        Text(if(metric == 0) "${formatScore(point.value)} 分" else "${point.value.toInt()} 名",style = MaterialTheme.typography.headlineLarge,color = colors[point.group])
+    highlighted.let { point ->
+        Text(if(metric == 0) "${formatScore(point.value)} 分" else "${point.value.toInt()} 名",style = MaterialTheme.typography.headlineLarge,color = MaterialTheme.colorScheme.onSurface)
         Text("${point.row.subject.name} · ${point.row.exam.calendarDate()} · ${point.row.exam.examName.ifBlank { point.row.exam.examType }}",style = MaterialTheme.typography.bodySmall,color = secondary)
     }
     Canvas(Modifier.fillMaxWidth().height(230.dp).testTag("analysis.chart").semantics { contentDescription = "${points.size} 条${if(metric == 0) "成绩" else "排名"}趋势，轻点查看考试" }
         .pointerInput(points) { detectTapGestures { position ->
             val x = lowX + ((position.x-16.dp.toPx())/(size.width-32.dp.toPx())).coerceIn(0f,1f)*spanX
-            highlighted = points.minByOrNull { abs(it.x-x) }
+            cursor = ordered.indices.minBy { abs(ordered[it].x-x) }
         } }) {
         val pad = 16.dp.toPx(); val width = size.width-pad*2; val height = size.height-pad*2
         fun position(point: TrendPoint): Offset {
@@ -91,7 +95,7 @@ import kotlin.math.abs
             return Offset(x,y.coerceIn(pad,pad+height))
         }
         repeat(5) { i -> val y = pad+height*i/4; drawLine(secondary.copy(alpha = 0.12f),Offset(pad,y),Offset(pad+width,y),1.dp.toPx()) }
-        clipRect(right = size.width*reveal.value) {
+        clipRect {
             for((group, rows) in plotted.groupBy { it.group }) {
                 val path = Path(); val positions = rows.map(::position)
                 positions.forEachIndexed { index,p -> if(index == 0) path.moveTo(p.x,p.y) else { val old = positions[index-1]; val mid = (old.x+p.x)/2; path.cubicTo(mid,old.y,mid,p.y,p.x,p.y) } }
@@ -100,9 +104,22 @@ import kotlin.math.abs
                 positions.forEach { drawCircle(colors[group],2.5.dp.toPx(),it) }
             }
         }
-        highlighted?.let { val p = position(it); drawLine(secondary.copy(alpha = 0.35f),Offset(p.x,pad),Offset(p.x,pad+height),1.dp.toPx()); drawCircle(colors[it.group],5.dp.toPx(),p) }
+        highlighted.let { val p = position(it); drawLine(secondary.copy(alpha = 0.35f),Offset(p.x,pad),Offset(p.x,pad+height),1.dp.toPx()); drawCircle(colors[it.group],5.dp.toPx(),p) }
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) { Text(if(groups.size == 1) "第 1 次" else points.minBy { it.x }.row.exam.calendarDate(),style = MaterialTheme.typography.labelSmall,color = secondary); Text(if(groups.size == 1) "第 ${groups.first().records.size} 次" else points.maxBy { it.x }.row.exam.calendarDate(),style = MaterialTheme.typography.labelSmall,color = secondary) }
-    for((index,group) in groups.withIndex()) Text("● ${group.subject.name}",style = MaterialTheme.typography.bodySmall,color = colors[index])
+    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween) {
+        TextButton(onClick = { cursor = index - 1 }, enabled = index > 0) { Text("上一条") }
+        Text("${index + 1} / ${ordered.size}", style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        TextButton(onClick = { cursor = index + 1 }, enabled = index < ordered.lastIndex) { Text("下一条") }
+    }
+    for ((groupIndex, group) in groups.withIndex()) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(10.dp).background(colors[groupIndex], androidx.compose.foundation.shape.CircleShape))
+            Text(group.subject.name,style = MaterialTheme.typography.bodySmall)
+        }
+    }
     Text(if(metric == 0) "轻点曲线查看考试 · 同日考试独立显示" else "排名越小越靠上 · 未填写的排名保留空缺",style = MaterialTheme.typography.bodySmall,color = secondary)
 }
