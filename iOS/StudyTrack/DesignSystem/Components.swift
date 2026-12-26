@@ -15,7 +15,7 @@ struct SummaryView: View {
         metric("优秀率",summary.excellenceRate.map { "\($0)%" } ?? "—")
     }
     func metric(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading,spacing: 8) { Text(title).font(.caption).foregroundStyle(.secondary); Text(value).font(.system(.title2,design: .rounded,weight: .bold)).monospacedDigit().contentTransition(.numericText()).fixedSize(horizontal: true,vertical: false) }
+        VStack(alignment: .leading,spacing: 8) { Text(title).font(.caption).foregroundStyle(Color.primary.opacity(0.78)); Text(value).font(.system(.title2,design: .rounded,weight: .bold)).monospacedDigit().contentTransition(.numericText()).fixedSize(horizontal: true,vertical: false) }
             .frame(maxWidth: .infinity,alignment: .leading)
             .accessibilityElement(children: .combine)
     }
@@ -30,14 +30,14 @@ struct ExamRowView: View {
                 .frame(width: 42,height: 48).background(.tint.opacity(0.08),in: RoundedRectangle(cornerRadius: 13)).accessibilityHidden(true)
             VStack(alignment: .leading,spacing: 6) {
                 Text(exam.name.isEmpty ? exam.type.label : exam.name).font(.headline)
-                Text(subject?.name ?? "科目").font(.subheadline).foregroundStyle(.secondary)
-                Text(exam.date.description).font(.caption).foregroundStyle(.secondary)
+                Text(subject?.name ?? "科目").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
+                Text(exam.date.description).font(.caption).foregroundStyle(Color.primary.opacity(0.78))
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing,spacing: 6) {
                 Text(Score.text(exam.score)).font(.system(.title2,design: .rounded,weight: .semibold)).monospacedDigit()
                 Text("/ \(subject.map { Score.text($0.fullScore) } ?? "—") · \(Grade.classify(score: exam.score,full: subject?.fullScore ?? 0).rawValue)")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.primary.opacity(0.78))
             }
         }.padding(.vertical,4).accessibilityElement(children: .combine)
     }

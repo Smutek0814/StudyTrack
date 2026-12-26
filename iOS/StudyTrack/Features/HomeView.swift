@@ -12,29 +12,29 @@ struct HomeView: View {
                 NavigationLink { ProfileAppearanceView() } label: { AvatarView(size: 64) }
                     .buttonStyle(.plain).accessibilityLabel("编辑头像与个人资料").accessibilityIdentifier("home.avatar")
                 VStack(alignment: .leading,spacing: 6) {
-                    if !typeSize.isAccessibilitySize { Text("学习概览").font(.subheadline).foregroundStyle(.secondary) }
+                    if !typeSize.isAccessibilitySize { Text("学习概览").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78)) }
                     Text(model.currentUser?.name ?? "同学").font(.largeTitle.bold()).lineLimit(2)
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }.padding(.vertical,8)
             VStack(alignment: .leading,spacing: 20) {
                 informationLayout {
-                    Label("当前学期",systemImage: "calendar").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Label("当前学期",systemImage: "calendar").font(.caption.weight(.semibold)).foregroundStyle(Color.primary.opacity(0.78))
                     if !typeSize.isAccessibilitySize { Spacer() }
                     NavigationLink { SemestersView() } label: {
                         HStack(spacing: 4) { Text(model.currentSemester?.name ?? "学期"); Image(systemName: "chevron.down").font(.caption2) }.font(.caption.weight(.medium))
-                    }.accessibilityLabel("切换学期，\(model.currentSemester?.name ?? "")")
+                    }.foregroundStyle(.primary).accessibilityLabel("切换学期，\(model.currentSemester?.name ?? "")")
                 }
                 if let latest = model.home.rows.first, let subject = model.subjects.first(where: { $0.id == latest.subjectID }) {
                     Button { editing = latest } label: {
                         HStack(alignment: .center,spacing: 16) {
                             VStack(alignment: .leading,spacing: 4) {
-                                Text("最近一次 · \(subject.name)").font(.subheadline).foregroundStyle(.secondary)
+                                Text("最近一次 · \(subject.name)").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
                                 scoreLayout {
                                     Text(Score.text(latest.score)).font(.system(.largeTitle,design: .rounded,weight: .bold)).contentTransition(.numericText())
-                                    Text("/ \(Score.text(subject.fullScore))").font(.subheadline).foregroundStyle(.secondary)
+                                    Text("/ \(Score.text(subject.fullScore))").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
                                 }
-                                Text("\(latest.name.isEmpty ? latest.type.label : latest.name) · \(latest.date.description)").font(.caption).foregroundStyle(.secondary)
+                                Text("\(latest.name.isEmpty ? latest.type.label : latest.name) · \(latest.date.description)").font(.caption).foregroundStyle(Color.primary.opacity(0.78))
                             }
                             Spacer(minLength: 0)
                             if !typeSize.isAccessibilitySize { ZStack {
@@ -47,7 +47,7 @@ struct HomeView: View {
                     }.buttonStyle(.plain)
                 } else {
                     Text("暂无成绩").font(.system(.title,design: .rounded,weight: .bold)).fixedSize(horizontal: false,vertical: true)
-                    Text("添加考试成绩后，可在这里查看最近一次记录。").font(.subheadline).foregroundStyle(.secondary)
+                    Text("添加考试成绩后，可在这里查看最近一次记录。").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
                 }
                 Button { recording = .single } label: {
                     Label("添加成绩",systemImage: "plus").font(.headline).frame(maxWidth: .infinity).padding(.vertical,6)
@@ -61,7 +61,7 @@ struct HomeView: View {
                 ForEach(model.homeAnalysis.groups) { group in
                     VStack(alignment: .leading,spacing: 14) {
                         SectionHeading(title: group.subject.name,detail: "满分 \(Score.text(group.subject.fullScore))")
-                        if group.summary.count == 0 { Text("暂无记录").font(.subheadline).foregroundStyle(.secondary) }
+                        if group.summary.count == 0 { Text("暂无记录").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78)) }
                         else { SummaryView(summary: group.summary) }
                     }.studySurface()
                 }
@@ -69,7 +69,7 @@ struct HomeView: View {
             VStack(alignment: .leading,spacing: 16) {
                 SectionHeading(title: "最近成绩")
                 if model.home.rows.isEmpty {
-                    Text("暂无成绩记录").font(.subheadline).foregroundStyle(.secondary).studySurface()
+                    Text("暂无成绩记录").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78)).studySurface()
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(model.home.rows.enumerated()),id: \.element.id) { index,exam in

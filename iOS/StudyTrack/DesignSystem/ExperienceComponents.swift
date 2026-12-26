@@ -19,7 +19,7 @@ struct AppCanvas: View {
                 if let image = model.wallpaper {
                     Image(uiImage: image).resizable().scaledToFill()
                         .frame(width: proxy.size.width,height: proxy.size.height).clipped()
-                    (scheme == .dark ? Color.black : Color.white).opacity(scheme == .dark ? 0.24 : 0.12)
+                    (scheme == .dark ? Color.black : Color.white).opacity(scheme == .dark ? 0.62 : 0.58)
                 } else {
                     LinearGradient(colors: [model.accent.opacity(scheme == .dark ? 0.18 : 0.09),.clear],startPoint: .topLeading,endPoint: .center)
                 }
@@ -103,7 +103,7 @@ struct SectionHeading: View {
     var body: some View {
         headingLayout {
             Text(title).font(.title3.bold()); Spacer()
-            if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            if let detail { Text(detail).font(.caption).foregroundStyle(Color.primary.opacity(0.78)) }
         }.accessibilityAddTraits(.isHeader)
     }
     var headingLayout: AnyLayout { typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading,spacing: 6)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline)) }
@@ -119,7 +119,7 @@ struct EmptyStudyView: View {
             Image(systemName: symbol).font(.system(size: 32,weight: .light)).foregroundStyle(.tint)
                 .frame(width: 72,height: 72).background(.tint.opacity(0.10),in: RoundedRectangle(cornerRadius: 14))
             Text(title).font(.title3.bold())
-            Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(message).font(.subheadline).foregroundStyle(Color.primary.opacity(0.78)).multilineTextAlignment(.center)
             Button(actionTitle,action: action).buttonStyle(StudyPrimaryButtonStyle()).controlSize(.large)
         }.frame(maxWidth: .infinity).padding(.vertical,24).studySurface()
     }
@@ -154,7 +154,7 @@ struct SettingsRow: View {
                 .frame(width: 42,height: 42).background(color.opacity(0.12),in: RoundedRectangle(cornerRadius: 9))
             VStack(alignment: .leading,spacing: 4) {
                 Text(title).font(.body.weight(.medium)).foregroundStyle(.primary)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(subtitle).font(.caption).foregroundStyle(Color.primary.opacity(0.78))
             }
             Spacer(minLength: 4)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)

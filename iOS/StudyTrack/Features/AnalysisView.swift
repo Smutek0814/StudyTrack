@@ -20,7 +20,7 @@ struct AnalysisView: View {
             VStack(alignment: .leading,spacing: 10) {
                 SectionHeading(title: "分析范围")
                 Picker("分析范围",selection: $wholeStage) { Text("本学期").tag(false); Text("学习阶段汇总").tag(true) }.pickerStyle(.segmented)
-                Text(wholeStage ? (model.currentSemester?.schoolTerm?.stage.label ?? "请先归类当前学期") + " · 全部已建学期" : model.currentSemester?.name ?? "本学期").font(.caption).foregroundStyle(.secondary)
+                Text(wholeStage ? (model.currentSemester?.schoolTerm?.stage.label ?? "请先归类当前学期") + " · 全部已建学期" : model.currentSemester?.name ?? "本学期").font(.caption).foregroundStyle(Color.primary.opacity(0.78))
                 Picker("科目",selection: $groupID) {
                     Text("全部科目").tag("")
                     ForEach(data.groups) { Text($0.subject.name + " · " + Score.text($0.subject.fullScore) + "分制").tag($0.id) }
@@ -83,7 +83,7 @@ private struct TrendSelectionControls: View {
             Button("上一条") { select(index-1) }
                 .frame(minWidth: 44,minHeight: 44).disabled(index == 0)
             Spacer(minLength: 4)
-            Text("\(index+1) / \(count)").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            Text("\(index+1) / \(count)").font(.footnote.monospacedDigit()).foregroundStyle(Color.primary.opacity(0.78))
                 .accessibilityLabel("第 \(index+1) 条，共 \(count) 条")
             Spacer(minLength: 4)
             Button("下一条") { select(index+1) }
@@ -135,7 +135,7 @@ struct MultiSubjectChart: View {
                 TrendSelectionControls(index: index,count: ordered.count) { selected = ordered[$0].x }
             }
             ViewThatFits { HStack { legend }; VStack(alignment: .leading) { legend } }
-            Text(timeline.axisCaption).font(.caption).foregroundStyle(.secondary)
+            Text(timeline.axisCaption).font(.caption).foregroundStyle(Color.primary.opacity(0.78))
         }.studySurface().task(id: timeline.all.map(\.id)) {
             reveal = reduceMotion ? 1 : 0
             guard !reduceMotion else { return }
@@ -168,19 +168,19 @@ struct ExamTrendCard: View {
             if let point = highlighted {
                 VStack(alignment: .leading,spacing: 6) {
                     HStack(alignment: .firstTextBaseline,spacing: 5) {
-                        Text(metric == 0 ? Score.text(point.exam.score) : "\(Int(point.value))").font(.system(.largeTitle,design: .rounded,weight: .bold)).monospacedDigit().foregroundStyle(model.accent)
-                        Text(metric == 0 ? "分" : "名").font(.subheadline).foregroundStyle(.secondary)
+                        Text(metric == 0 ? Score.text(point.exam.score) : "\(Int(point.value))").font(.system(.largeTitle,design: .rounded,weight: .bold)).monospacedDigit().foregroundStyle(.primary)
+                        Text(metric == 0 ? "分" : "名").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
                         Spacer()
-                        Text("第 \(point.position) 次").font(.caption).foregroundStyle(.secondary)
+                        Text("第 \(point.position) 次").font(.caption).foregroundStyle(Color.primary.opacity(0.78))
                     }
-                    Text("\(point.exam.name.isEmpty ? point.exam.type.label : point.exam.name) · \(point.exam.date.description)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(point.exam.name.isEmpty ? point.exam.type.label : point.exam.name) · \(point.exam.date.description)").font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
                 }.accessibilityIdentifier("analysis.selection")
                 trendChart
                 let records = allPoints
                 if let index = records.firstIndex(where: { $0.position == point.position }) {
                     TrendSelectionControls(index: index,count: records.count) { selectedPosition = Double(records[$0].position) }
                 }
-                Label(metric == 0 ? "横轴按考试先后排列 · 轻按或拖动查看" : "排名越小越好 · 缺失的排名不补零",systemImage: "hand.draw").font(.caption).foregroundStyle(.secondary)
+                Label(metric == 0 ? "横轴按考试先后排列 · 轻按或拖动查看" : "排名越小越好 · 缺失的排名不补零",systemImage: "hand.draw").font(.caption).foregroundStyle(Color.primary.opacity(0.78))
             } else {
                 ContentUnavailableView("还没有这类排名",systemImage: "list.number",description: Text("编辑成绩时可以补充排名。"))
             }
