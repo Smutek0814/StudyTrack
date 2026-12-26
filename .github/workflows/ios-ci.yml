@@ -9,10 +9,10 @@ on:
         default: all
   pull_request:
     branches: [iOS]
-    paths: ['iOS/**', 'shared-spec/**', '.github/workflows/ios-*.yml']
+    paths: ['iOS/**', 'shared-spec/**', 'shared-ui/**', '.github/workflows/ios-*.yml']
   push:
     branches: [iOS, ui-beta]
-    paths: ['iOS/**', 'shared-spec/**', '.github/workflows/ios-*.yml']
+    paths: ['iOS/**', 'shared-spec/**', 'shared-ui/**', '.github/workflows/ios-*.yml']
 permissions:
   contents: read
 concurrency:
@@ -44,6 +44,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Check database contracts
         run: |
           node iOS/Scripts/check-contracts.mjs

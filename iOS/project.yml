@@ -83,6 +83,21 @@ targets:
         TARGETED_DEVICE_FAMILY: '1'
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
+        # Compose 界面层的 Gradle 预构建脚本需要写 shared-ui/build 并联网
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared-ui/shared-ui/build/bin/iosArm64/releaseFramework $(SRCROOT)/../shared-ui/shared-ui/build/bin/iosSimulatorArm64/debugFramework
+        OTHER_LDFLAGS: $(inherited) -framework StudyTrackUI
+    preBuildScripts:
+      - name: Build Compose framework
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          cd "$SRCROOT/../shared-ui"
+          if [ "${PLATFORM_NAME:-iphonesimulator}" = "iphonesimulator" ]; then
+            ./gradlew :shared-ui:linkDebugFrameworkIosSimulatorArm64 --console=plain
+          else
+            ./gradlew :shared-ui:linkReleaseFrameworkIosArm64 --console=plain
+          fi
     dependencies:
       - package: StudyTrackCore
       - target: StudyTrackWidgets

@@ -4,3 +4,5 @@
 *.json text eol=lf
 
 Android/gradlew text eol=lf
+
+shared-ui/gradlew text eol=lf
