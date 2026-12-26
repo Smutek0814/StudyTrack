@@ -66,7 +66,13 @@ private struct AppNavigation<Content: View>: View {
     @Environment(\.colorScheme) private var scheme
     @ViewBuilder var content: Content
     var body: some View {
-        NavigationStack { content }
+        NavigationStack {
+            // The wallpaper can choose a different text scheme from the system bars.
+            content
+                .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+                .toolbarColorScheme(scheme, for: .navigationBar)
+        }
             .containerBackground(for: .navigation) { AppCanvas() }
             .environment(\.studySurfaceScheme,scheme)
     }

@@ -47,7 +47,7 @@ struct SoftwareGuide: View {
                                 .fixedSize(horizontal: false,vertical: true).accessibilityAddTraits(.isHeader)
                             Text(pages[index].detail).font(.body).fixedSize(horizontal: false,vertical: true)
                             Divider()
-                            Text(pages[index].hint).font(.subheadline).foregroundStyle(.secondary)
+                            Text(pages[index].hint).font(.subheadline).foregroundStyle(Color.primary.opacity(0.78))
                                 .fixedSize(horizontal: false,vertical: true)
                         }.frame(maxWidth: 600).padding(24).frame(maxWidth: .infinity)
                     }.scrollEdgeEffectStyle(.soft,for: .top).tag(index)
@@ -56,7 +56,7 @@ struct SoftwareGuide: View {
             HStack {
                 Button("上一步") { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { page = max(0,page-1) } }.disabled(page == 0).frame(minHeight: 44)
                 Spacer()
-                Text("\(page+1) / \(pages.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Text("\(page+1) / \(pages.count)").font(.caption.monospacedDigit()).foregroundStyle(Color.primary.opacity(0.78))
             }.padding(.horizontal,24)
             Button {
                 if page == pages.count-1 { onFinish() }
